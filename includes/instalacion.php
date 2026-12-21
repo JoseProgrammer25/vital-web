@@ -31,8 +31,10 @@ function vital_web_instalar() {
     dbDelta($sql);
 
     add_option('vital_web_db_version', '1.0');
+
+    vital_web_programar_cron();
 }
 
 function vital_web_desactivar() {
-    wp_clear_scheduled_hook('vital_web_comprobacion_diaria');
+    wp_clear_scheduled_hook('vitalweb_cron_diario');
 }
