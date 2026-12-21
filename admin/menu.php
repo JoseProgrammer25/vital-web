@@ -11,7 +11,7 @@ add_action('admin_menu', function () {
         'manage_options',
         'vital-web',
         'vital_web_render_pantalla',
-        'dashicons-heart',
+        'dashicons-clipboard',
         80
     );
 });
