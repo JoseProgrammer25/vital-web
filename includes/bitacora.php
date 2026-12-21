@@ -1,0 +1,71 @@
+﻿<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutado_en = null) {
+    global $wpdb;
+
+    $tabla = vital_web_tabla_bitacora();
+
+    if (empty($ejecutado_en)) {
+        $ejecutado_en = current_time('mysql');
+    }
+
+    $data = array(
+        'ejecutado_en' => $ejecutado_en,
+        'comprobacion' => sanitize_key((string) $comprobacion),
+        'estado'       => sanitize_key((string) $estado),
+        'mensaje'      => sanitize_textarea_field((string) $mensaje),
+    );
+    $format = array('%s', '%s', '%s', '%s');
+
+    $insertado = $wpdb->insert($tabla, $data, $format);
+
+    if (false === $insertado) {
+        return false;
+    }
+
+    return (int) $wpdb->insert_id;
+}
+
+function vital_web_bitacora_leer($args = array()) {
+    global $wpdb;
+
+    $tabla = vital_web_tabla_bitacora();
+    $args = wp_parse_args(
+        $args,
+        array(
+            'limit'        => 20,
+            'offset'       => 0,
+            'comprobacion' => '',
+            'estado'       => '',
+        )
+    );
+
+    $limit = max(1, absint($args['limit']));
+    $offset = max(0, absint($args['offset']));
+    $where = array();
+    $params = array();
+
+    if ('' !== $args['comprobacion']) {
+        $where[] = 'comprobacion = %s';
+        $params[] = sanitize_key((string) $args['comprobacion']);
+    }
+
+    if ('' !== $args['estado']) {
+        $where[] = 'estado = %s';
+        $params[] = sanitize_key((string) $args['estado']);
+    }
+
+    $sql = "SELECT id, ejecutado_en, comprobacion, estado, mensaje FROM {$tabla}";
+    if (!empty($where)) {
+        $sql .= ' WHERE ' . implode(' AND ', $where);
+    }
+    $sql .= ' ORDER BY ejecutado_en DESC, id DESC LIMIT %d OFFSET %d';
+    $params[] = $limit;
+    $params[] = $offset;
+
+    return $wpdb->get_results($wpdb->prepare($sql, $params), ARRAY_A);
+}

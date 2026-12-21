@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /*
 Plugin Name: Vital Web
 Plugin URI: 403studio/vitalweb.com
@@ -17,7 +17,11 @@ define('VITALWEB_VERSION', '0.1.0');
 define('VITALWEB_PATH', plugin_dir_path(__FILE__));
 define('VITALWEB_URL', plugin_dir_url(__FILE__));
 
+require_once VITALWEB_PATH . 'includes/instalacion.php';
+require_once VITALWEB_PATH . 'includes/bitacora.php';
 require_once VITALWEB_PATH . 'includes/comprobaciones.php';
 require_once VITALWEB_PATH . 'admin/pantalla.php';
 require_once VITALWEB_PATH . 'admin/menu.php';
 
+register_activation_hook(__FILE__, 'vital_web_instalar');
+register_deactivation_hook(__FILE__, 'vital_web_desactivar');
