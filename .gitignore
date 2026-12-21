@@ -1,0 +1,15 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Configuración local
+.env
+.env.*
+!.env.example
+/wp-config.php
+
+# Logs, volcados y ZIP de distribución
+*.log
+*.sql
+*.sql.gz
+*.zip
