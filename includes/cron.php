@@ -11,6 +11,11 @@ function vital_web_programar_cron() {
 }
 
 function vital_web_ejecutar_comprobaciones() {
+    if (function_exists('vital_web_registrar_comprobaciones_en_bitacora')) {
+        vital_web_registrar_comprobaciones_en_bitacora();
+        return;
+    }
+
     $counts = vital_web_get_update_counts();
     $ejecutado_en = current_time('mysql');
 
