@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.jpeg" alt="Vital Web" width="180">
+</p>
+
 # Vital Web
 
 Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, apunta lo que necesita atención y genera copias de seguridad. Pensado para developers y agencias que gestionan mantenimiento.
