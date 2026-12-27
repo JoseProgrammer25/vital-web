@@ -73,6 +73,23 @@ function vital_web_icono_comprobacion($clave) {
     return isset($iconos[$clave]) ? $iconos[$clave] : 'dashicons-yes-alt';
 }
 
+function vital_web_formatear_fecha($mysql_datetime) {
+    $ts = strtotime((string) $mysql_datetime);
+    if (!$ts) {
+        return (string) $mysql_datetime;
+    }
+    return date_i18n('d/m/Y H:i', $ts);
+}
+
+function vital_web_mensaje_resumen($mensaje) {
+    $mensaje = trim((string) $mensaje);
+    if ('' === $mensaje) {
+        return '';
+    }
+    $partes = preg_split("/\n+/", $mensaje, 2);
+    return trim((string) $partes[0]);
+}
+
 function vital_web_etiqueta_comprobacion($clave) {
     $definidas = function_exists('vital_web_comprobaciones_ordenadas') ? vital_web_comprobaciones_ordenadas() : array();
     if (isset($definidas[$clave]['etiqueta'])) {
@@ -89,14 +106,34 @@ function vital_web_etiqueta_comprobacion($clave) {
     return ucfirst(str_replace('_', ' ', (string) $clave));
 }
 
+function vital_web_bitacora_tiene_tipo() {
+    static $tiene = null;
+    if (null !== $tiene) {
+        return $tiene;
+    }
+    global $wpdb;
+    $tabla = vital_web_tabla_bitacora();
+    $columna = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$tabla} LIKE %s", 'tipo'));
+    $tiene = !empty($columna);
+    return $tiene;
+}
+
 function vital_web_obtener_pasadas($limite = 3) {
     global $wpdb;
     $tabla = vital_web_tabla_bitacora();
     $limite = max(1, absint($limite));
 
+    if (vital_web_bitacora_tiene_tipo()) {
+        $where = "WHERE tipo = 'comprobacion'";
+        $where_fechas = "WHERE tipo = 'comprobacion'";
+    } else {
+        $where = "WHERE comprobacion NOT IN ('copia_seguridad','restauracion')";
+        $where_fechas = $where;
+    }
+
     $fechas = $wpdb->get_col(
         $wpdb->prepare(
-            "SELECT ejecutado_en FROM {$tabla} GROUP BY ejecutado_en ORDER BY ejecutado_en DESC LIMIT %d",
+            "SELECT ejecutado_en FROM {$tabla} {$where_fechas} GROUP BY ejecutado_en ORDER BY ejecutado_en DESC LIMIT %d",
             $limite
         )
     );
@@ -106,14 +143,8 @@ function vital_web_obtener_pasadas($limite = 3) {
     }
 
     $placeholders = implode(',', array_fill(0, count($fechas), '%s'));
-    $sql = "SELECT id, ejecutado_en, comprobacion, estado, mensaje
-            FROM {$tabla}
-            WHERE ejecutado_en IN ($placeholders)
-            ORDER BY ejecutado_en DESC, id ASC";
+    $sql = "SELECT id, ejecutado_en, comprobacion, estado, mensaje FROM {$tabla} {$where} AND ejecutado_en IN ($placeholders) ORDER BY ejecutado_en DESC, id ASC";
     $filas = $wpdb->get_results($wpdb->prepare($sql, $fechas), ARRAY_A);
-    if (!is_array($filas)) {
-        return array();
-    }
 
     $pasadas = array();
     foreach ($filas as $fila) {
@@ -126,28 +157,28 @@ function vital_web_obtener_pasadas($limite = 3) {
         }
         $pasadas[$clave]['filas'][] = $fila;
     }
+
     return array_values($pasadas);
 }
 
-function vital_web_formatear_fecha($mysql_datetime) {
-    $ts = strtotime((string) $mysql_datetime);
-    if (!$ts) {
-        return (string) $mysql_datetime;
-    }
-    return date_i18n('d/m/Y H:i', $ts);
-}
+function vital_web_obtener_eventos_recientes($limite = 5) {
+    global $wpdb;
+    $tabla = vital_web_tabla_bitacora();
+    $limite = max(1, absint($limite));
 
-function vital_web_mensaje_resumen($mensaje) {
-    $mensaje = trim((string) $mensaje);
-    if ('' === $mensaje) {
-        return '';
+    if (vital_web_bitacora_tiene_tipo()) {
+        $where = "WHERE tipo = 'evento'";
+    } else {
+        $where = "WHERE comprobacion IN ('copia_seguridad','restauracion')";
     }
-    $partes = preg_split("/\n+/", $mensaje);
-    $primera = trim((string) $partes[0]);
-    if (strlen($primera) > 140) {
-        return substr($primera, 0, 137) . '...';
-    }
-    return $primera;
+
+    return $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT id, ejecutado_en, comprobacion, estado, mensaje FROM {$tabla} {$where} ORDER BY ejecutado_en DESC, id DESC LIMIT %d",
+            $limite
+        ),
+        ARRAY_A
+    );
 }
 
 function vital_web_render_pantalla() {
@@ -169,21 +200,27 @@ function vital_web_render_pantalla() {
     $pasadas = vital_web_obtener_pasadas($limite_pasadas);
     $ultima_pasada = !empty($pasadas) ? $pasadas[0] : null;
     $filas_ultima = $ultima_pasada ? $ultima_pasada['filas'] : array();
+    $eventos_recientes = vital_web_obtener_eventos_recientes(5);
     $estado_general = !empty($filas_ultima) ? vital_web_estado_general($filas_ultima) : 'desconocido';
     $url_historial = add_query_arg(array('page' => 'vital-web', 'historial' => '1'), admin_url('admin.php'));
     $url_resumen = add_query_arg(array('page' => 'vital-web'), admin_url('admin.php'));
 
     $tarjetas = array();
-    if (!empty($filas_ultima)) {
-        foreach ($filas_ultima as $fila) {
-            $tarjetas[] = $fila;
+    $por_clave = array();
+    foreach ($filas_ultima as $fila) {
+        $clave = isset($fila['comprobacion']) ? (string) $fila['comprobacion'] : '';
+        if ('' !== $clave && !isset($por_clave[$clave])) {
+            $por_clave[$clave] = $fila;
         }
-    } else {
-        foreach (vital_web_comprobaciones_ordenadas() as $clave => $def) {
+    }
+    foreach (vital_web_comprobaciones_ordenadas() as $clave => $def) {
+        if (isset($por_clave[$clave])) {
+            $tarjetas[] = $por_clave[$clave];
+        } else {
             $tarjetas[] = array(
                 'comprobacion' => $clave,
                 'estado' => 'desconocido',
-                'mensaje' => 'Aún no hay datos. Pulsa «Revisar ahora» para ejecutar la primera comprobación.',
+                'mensaje' => 'Sin datos en la ?ltima comprobaci?n. Pulsa "Revisar ahora" para actualizarla.',
             );
         }
     }
@@ -316,8 +353,56 @@ function vital_web_render_pantalla() {
             </div>
         </div>
 
+        <div class="vw-card vw-card--full" style="margin-top:16px;">
+            <div class="vw-card__head">
+                <h2 class="vw-card__title">Actividad reciente</h2>
+                <p class="vw-card__desc">Eventos operativos de copias y restauraciones (no son comprobaciones).</p>
+            </div>
+            <?php if (empty($eventos_recientes)) : ?>
+                <p class="vw-empty">No hay actividad reciente.</p>
+            <?php else : ?>
+                <table class="widefat striped vw-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Evento</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Mensaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($eventos_recientes as $ev) :
+                            $ev_estado = isset($ev['estado']) ? (string) $ev['estado'] : 'desconocido';
+                            $ev_clase = function_exists('vital_web_estado_clase') ? vital_web_estado_clase($ev_estado) : 'vw-status--desconocido';
+                            $ev_etiqueta = function_exists('vital_web_estado_etiqueta') ? vital_web_estado_etiqueta($ev_estado) : ucfirst($ev_estado);
+                            $ev_nombre = isset($ev['comprobacion']) ? vital_web_etiqueta_comprobacion($ev['comprobacion']) : 'Evento';
+                            ?>
+                            <tr>
+                                <td><?php echo esc_html(mysql2date('d/m/Y H:i', $ev['ejecutado_en'])); ?></td>
+                                <td><?php echo esc_html($ev_nombre); ?></td>
+                                <td><span class="vw-status-badge <?php echo esc_attr($ev_clase); ?>"><?php echo esc_html($ev_etiqueta); ?></span></td>
+                                <td><?php echo esc_html(isset($ev['mensaje']) ? $ev['mensaje'] : ''); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+
         <?php vitalweb_render_backup_section(); ?>
     </div>
+    <script>
+    (function(){
+        setTimeout(function(){
+            var notices = document.querySelectorAll('.vital-web-wrap .notice.vw-notice');
+            notices.forEach(function(n){
+                n.style.transition = 'opacity 0.4s ease';
+                n.style.opacity = '0';
+                setTimeout(function(){ if (n && n.parentNode) { n.parentNode.removeChild(n); } }, 400);
+            });
+        }, 10000);
+    })();
+    </script>
     <?php
 }function vitalweb_render_backup_section() {
     if (!function_exists('vitalweb_backup_get_opciones')) {
@@ -330,13 +415,15 @@ function vital_web_render_pantalla() {
     $msg = isset($_GET['vw_backup_msg']) ? sanitize_key(wp_unslash($_GET['vw_backup_msg'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $restore_file = isset($_GET['vw_restore_file']) ? sanitize_file_name(wp_unslash($_GET['vw_restore_file'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $restore_err = isset($_GET['vw_restore_err']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_err'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $restore_sum = isset($_GET['vw_restore_sum']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_sum'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $avisos = array(
         'ajustes' => array('success', 'Ajustes de copias guardados.'),
         'creada'  => array('success', 'Copia creada correctamente.'),
         'error'   => array('error', 'La copia no se pudo crear. Revisa la bitácora para ver la causa.'),
         'borrada' => array('success', 'Copia borrada.'),
         'externo' => array('warning', 'Las copias propias están desactivadas porque usas un plugin externo.'),
-        'restaurada' => array('success', 'Copia restaurada correctamente. La base de datos y wp-content se han recuperado al estado de la copia.'),
+        'restaurada' => array('success', 'Copia restaurada correctamente. ' . ($restore_sum !== '' ? $restore_sum . '.' : 'La base de datos y wp-content se han recuperado al estado de la copia.')),
+        'restaurada_parcial' => array('warning', 'Restauración completada con incidencias. ' . ($restore_sum !== '' ? $restore_sum . '.' : '') . ' Revisa la bitácora para ver el detalle de los archivos fallidos.'),
         'restore_error' => array('error', 'La restauración falló: ' . ($restore_err !== '' ? $restore_err : 'revisa la bitácora para ver el detalle.')),
         'confirmar' => array('warning', 'Confirma la restauración: esta acción sobrescribirá la base de datos y los archivos actuales.'),
     );

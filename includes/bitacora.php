@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutado_en = null) {
+function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutado_en = null, $tipo = '') {
     global $wpdb;
 
     $tabla = vital_web_tabla_bitacora();
@@ -13,18 +13,34 @@ function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutad
         $ejecutado_en = current_time('mysql');
     }
 
+    $comprobacion = sanitize_key((string) $comprobacion);
+    $tipo = sanitize_key((string) $tipo);
+    if ('' === $tipo) {
+        $tipo = in_array($comprobacion, array('copia_seguridad', 'restauracion'), true) ? 'evento' : 'comprobacion';
+    }
+    if (!in_array($tipo, array('comprobacion', 'evento'), true)) {
+        $tipo = 'comprobacion';
+    }
+
     $data = array(
         'ejecutado_en' => $ejecutado_en,
-        'comprobacion' => sanitize_key((string) $comprobacion),
+        'comprobacion' => $comprobacion,
         'estado'       => sanitize_key((string) $estado),
         'mensaje'      => sanitize_textarea_field((string) $mensaje),
+        'tipo'         => $tipo,
     );
-    $format = array('%s', '%s', '%s', '%s');
+    $format = array('%s', '%s', '%s', '%s', '%s');
 
     $insertado = $wpdb->insert($tabla, $data, $format);
 
     if (false === $insertado) {
-        return false;
+        // Compatibilidad si la columna tipo aun no existe.
+        unset($data['tipo']);
+        $format = array('%s', '%s', '%s', '%s');
+        $insertado = $wpdb->insert($tabla, $data, $format);
+        if (false === $insertado) {
+            return false;
+        }
     }
 
     return (int) $wpdb->insert_id;

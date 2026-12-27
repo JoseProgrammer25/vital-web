@@ -333,21 +333,36 @@ function vitalweb_restaurar_backup($archivo) {
     // d) restaurar archivos
     $arch_res = vitalweb_restore_extraer_wpcontent($ruta_zip);
     if (is_wp_error($arch_res)) {
-        $msg = 'Restauración falló en el paso de archivos (wp-content) al restaurar "' . $nombre . '": ' . $arch_res->get_error_message() . '. La base de datos YA fue restaurada desde la copia; los archivos pueden estar incompletos. Usa la copia de rescate: ' . $rescate_nombre . '.';
-        // La BD ya fue restaurada y pudo sobrescribir la bitácora; registrar de nuevo.
+        $msg = 'Restauraci?n fall? en el paso de archivos (wp-content) al restaurar "' . $nombre . '": ' . $arch_res->get_error_message() . '. La base de datos YA fue restaurada desde la copia; los archivos pueden estar incompletos. Usa la copia de rescate: ' . $rescate_nombre . '.';
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_files', $msg);
     }
 
+    $copiados = isset($arch_res['copiados']) ? (int) $arch_res['copiados'] : 0;
+    $fallidos = isset($arch_res['fallidos']) ? (int) $arch_res['fallidos'] : 0;
+    $total_arch = $copiados + $fallidos;
+    $errores_lista = (!empty($arch_res['errores']) && is_array($arch_res['errores'])) ? $arch_res['errores'] : array();
+    $errores_muestra = array_slice($errores_lista, 0, 10);
+    $detalle_fallos = '';
+    if ($fallidos > 0) {
+        $detalle_fallos = ' Archivos con error (' . $fallidos . '): ' . implode(', ', $errores_muestra);
+        if (count($errores_lista) > 10) {
+            $detalle_fallos .= ' ... (+' . (count($errores_lista) - 10) . ' m?s)';
+        }
+    }
+
     $duracion = round(microtime(true) - $inicio, 2);
-    $msg = 'Restauración completada desde "' . $nombre . '". Base de datos restaurada (' . (int) $sql_res . ' sentencias) y wp-content restaurado. Copia de rescate previa: ' . $rescate_nombre . '. Duración: ' . $duracion . ' s.';
-    // La restauración de BD puede haber sobrescrito la bitácora; re-registramos rescate y resultado.
+    $estado = ($fallidos > 0) ? 'amarillo' : 'verde';
+    $msg = 'Restauraci?n finalizada desde "' . $nombre . '". Base de datos: OK (' . (int) $sql_res . ' sentencias). Archivos: ' . $copiados . ' de ' . $total_arch . ' copiados, ' . $fallidos . ' fallaron.' . $detalle_fallos . ' Copia de rescate previa: ' . $rescate_nombre . '. Duraci?n: ' . $duracion . ' s.';
     vitalweb_restore_registrar('amarillo', 'Copia de rescate creada antes de restaurar "' . $nombre . '": ' . $rescate_nombre . ' (registro restaurado tras importar BD).');
-    vitalweb_restore_registrar('verde', $msg);
+    vitalweb_restore_registrar($estado, $msg);
 
     return array(
         'archivo' => $nombre,
         'sentencias' => (int) $sql_res,
+        'copiados' => $copiados,
+        'fallidos' => $fallidos,
+        'errores' => $errores_lista,
         'rescate' => $rescate_nombre,
         'duracion' => $duracion,
     );
@@ -376,7 +391,14 @@ function vitalweb_backup_accion_restaurar() {
         exit;
     }
 
-    $url = add_query_arg(array('page' => 'vital-web', 'vw_backup_msg' => 'restaurada'), admin_url('admin.php'));
+    $copiados = isset($res['copiados']) ? (int) $res['copiados'] : 0;
+    $fallidos = isset($res['fallidos']) ? (int) $res['fallidos'] : 0;
+    $total = $copiados + $fallidos;
+    $resumen = 'BD OK (' . (isset($res['sentencias']) ? (int) $res['sentencias'] : 0) . ' sentencias). Archivos: ' . $copiados . '/' . $total . ' copiados';
+    if ($fallidos > 0) {
+        $resumen .= ', ' . $fallidos . ' fallaron';
+    }
+    $url = add_query_arg(array('page' => 'vital-web', 'vw_backup_msg' => ($fallidos > 0 ? 'restaurada_parcial' : 'restaurada'), 'vw_restore_sum' => rawurlencode($resumen)), admin_url('admin.php'));
     wp_safe_redirect($url);
     exit;
 }

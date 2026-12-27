@@ -197,6 +197,38 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
     return true;
 }
 
+function vitalweb_backup_nombre_excluido($item) {
+    $excluidos = array('.git', '.gitignore', '.gitattributes');
+    return in_array($item, $excluidos, true);
+}
+
+function vitalweb_backup_dir_tamano($dir, $limite_bytes = 0) {
+    $total = 0;
+    $dir = rtrim($dir, '/\\');
+    $items = @scandir($dir);
+    if (!is_array($items)) {
+        return 0;
+    }
+    foreach ($items as $item) {
+        if ('.' === $item || '..' === $item || vitalweb_backup_nombre_excluido($item)) {
+            continue;
+        }
+        $ruta = $dir . DIRECTORY_SEPARATOR . $item;
+        if (is_link($ruta)) {
+            continue;
+        }
+        if (is_dir($ruta)) {
+            $total += vitalweb_backup_dir_tamano($ruta, $limite_bytes);
+        } elseif (is_file($ruta)) {
+            $total += (int) @filesize($ruta);
+        }
+        if ($limite_bytes > 0 && $total > $limite_bytes) {
+            return $total;
+        }
+    }
+    return $total;
+}
+
 function vitalweb_backup_zip_agregar_directorio($zip, $ruta_real, $prefijo, $excluir) {
     $ruta_real = rtrim($ruta_real, '/\\');
     $items = @scandir($ruta_real);
@@ -207,11 +239,14 @@ function vitalweb_backup_zip_agregar_directorio($zip, $ruta_real, $prefijo, $exc
         if ('.' === $item || '..' === $item) {
             continue;
         }
+        if (vitalweb_backup_nombre_excluido($item)) {
+            continue;
+        }
         $ruta = $ruta_real . DIRECTORY_SEPARATOR . $item;
         $ruta_normalizada = str_replace('\\', '/', $ruta);
         $excluida = false;
         foreach ($excluir as $ex) {
-            if ($ex !== '' && strpos($ruta_normalizada, $ex) === 0) {
+            if ($ex !== '' && ($ruta_normalizada === $ex || strpos($ruta_normalizada, $ex . '/') === 0)) {
                 $excluida = true;
                 break;
             }
@@ -257,6 +292,8 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     if (!empty($uploads['basedir'])) {
         $excluir[] = rtrim(str_replace('\\', '/', $uploads['basedir']), '/') . '/vital-web-backups';
     }
+    // cache conocida
+    $excluir[] = rtrim(str_replace('\\', '/', WP_CONTENT_DIR), '/') . '/cache';
 
     $res = vitalweb_backup_zip_agregar_directorio($zip, WP_CONTENT_DIR, 'wp-content', $excluir);
     if (is_wp_error($res)) {
@@ -271,7 +308,6 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     }
     return true;
 }
-
 function vitalweb_backup_purgar_antiguas($retencion) {
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
@@ -379,12 +415,21 @@ function vitalweb_ejecutar_backup() {
 
     vitalweb_backup_purgar_antiguas($opciones['retencion']);
 
+    $aviso_tamano = '';
+    $limite_aviso = 2 * 1024 * 1024 * 1024;
+    $tamano_wpcontent = vitalweb_backup_dir_tamano(WP_CONTENT_DIR, $limite_aviso + 1);
+    if ($tamano_wpcontent > $limite_aviso) {
+        $aviso_tamano = ' Aviso: wp-content supera 2 GB (' . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . '); la copia puede tardar o fallar en hostings limitados.';
+        vitalweb_backup_registrar_bitacora('amarillo', 'Aviso de tamaño: wp-content supera 2 GB (' . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . ').');
+    }
+
     $msg = sprintf(
-        'Copia creada correctamente (%s, %s segundos, guardada %s). Archivo: %s.',
+        'Copia creada correctamente (%s, %s segundos, guardada %s). Archivo: %s.%s',
         $tamano_legible,
         $duracion,
         $ubicacion,
-        $nombre
+        $nombre,
+        $aviso_tamano
     );
     vitalweb_backup_registrar_bitacora('verde', $msg);
 
