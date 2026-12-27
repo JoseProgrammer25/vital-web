@@ -3,7 +3,7 @@
 Plugin Name: Vital Web
 Plugin URI: 403studio/vitalweb.com
 Description: Plugin que revisa tu web cada d�a y anota en una bit�cora qu� necesita atenci�n, sin cambiar nada del sitio.
-Version: 0.1.0
+Version: 0.8.0
 Author: Jose Antonio Becerra Morilla
 Author URI: https://joseantoniosportfolio.netlify.app/
 License: GPL v2 or later
