@@ -1,0 +1,385 @@
+﻿/* Vital Web - estilos solo para la pantalla del plugin */
+.vital-web-wrap {
+    --vw-accent: #3858e9;
+    --vw-bg: #f6f7f7;
+    --vw-card: #ffffff;
+    --vw-border: #dcdcde;
+    --vw-border-soft: #e6e7e9;
+    --vw-text: #1d2327;
+    --vw-muted: #646970;
+    --vw-ok: #46b450;
+    --vw-aviso: #dba617;
+    --vw-problema: #dc3232;
+    --vw-desconocido: #8c8f94;
+    max-width: 1400px;
+    margin-top: 16px;
+    color: var(--vw-text);
+}
+
+/* Header */
+.vital-web-wrap .vw-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+.vital-web-wrap .vw-header__title {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+.vital-web-wrap .vw-header__icon {
+    width: 44px;
+    height: 44px;
+    font-size: 28px;
+    line-height: 44px;
+    text-align: center;
+    color: #fff;
+    background: var(--vw-accent);
+    border-radius: 10px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.vital-web-wrap .vw-header__name {
+    margin: 0;
+    padding: 0;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--vw-text);
+}
+.vital-web-wrap .vw-header__tagline {
+    margin: 4px 0 0;
+    color: var(--vw-muted);
+    font-size: 13px;
+}
+.vital-web-wrap .vw-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+}
+.vital-web-wrap .vw-header__form { margin: 0; }
+.vital-web-wrap .vw-btn-primary.button-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--vw-accent);
+    border-color: var(--vw-accent);
+    padding: 4px 16px;
+    min-height: 36px;
+    font-size: 13px;
+}
+.vital-web-wrap .vw-btn-primary.button-primary:hover,
+.vital-web-wrap .vw-btn-primary.button-primary:focus {
+    background: #2f4fd6;
+    border-color: #2f4fd6;
+}
+.vital-web-wrap .vw-btn-primary .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
+/* Status pill */
+.vital-web-wrap .vw-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--vw-card);
+    border: 1px solid var(--vw-border-soft);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--vw-text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.vital-web-wrap .vw-status-pill__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--vw-desconocido);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(140,143,148,0.15);
+}
+.vital-web-wrap .vw-status-pill--ok .vw-status-pill__dot { background: var(--vw-ok); box-shadow: 0 0 0 3px rgba(70,180,80,0.15); }
+.vital-web-wrap .vw-status-pill--aviso .vw-status-pill__dot { background: var(--vw-aviso); box-shadow: 0 0 0 3px rgba(219,166,23,0.15); }
+.vital-web-wrap .vw-status-pill--problema .vw-status-pill__dot { background: var(--vw-problema); box-shadow: 0 0 0 3px rgba(220,50,50,0.15); }
+
+.vital-web-wrap .vw-notice { margin: 0 0 20px; }
+
+/* Cards */
+.vital-web-wrap .vw-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.vital-web-wrap .vw-card {
+    background: var(--vw-card);
+    border: 1px solid var(--vw-border-soft);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-top: 3px solid var(--vw-desconocido);
+    min-width: 0;
+}
+.vital-web-wrap .vw-card--ok { border-top-color: var(--vw-ok); }
+.vital-web-wrap .vw-card--aviso { border-top-color: var(--vw-aviso); }
+.vital-web-wrap .vw-card--problema { border-top-color: var(--vw-problema); }
+.vital-web-wrap .vw-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.vital-web-wrap .vw-card__icon {
+    font-size: 22px;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    color: #50575e;
+    background: #f0f0f1;
+    border-radius: 8px;
+}
+.vital-web-wrap .vw-card__name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vw-text);
+    margin-bottom: 6px;
+}
+.vital-web-wrap .vw-card__summary {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--vw-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 3.2em;
+}
+
+/* Badge */
+.vital-web-wrap .vw-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+    background: #f0f0f1;
+    color: #50575e;
+}
+.vital-web-wrap .vw-badge--ok { background: #edf7ee; color: #1e7a2e; }
+.vital-web-wrap .vw-badge--aviso { background: #fcf6e6; color: #8a6200; }
+.vital-web-wrap .vw-badge--problema { background: #fcf0f1; color: #b32d2e; }
+.vital-web-wrap .vw-badge--desconocido { background: #f0f0f1; color: #646970; }
+
+/* Section / log */
+.vital-web-wrap .vw-section {
+    background: var(--vw-card);
+    border: 1px solid var(--vw-border-soft);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    overflow: hidden;
+}
+.vital-web-wrap .vw-section__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--vw-border-soft);
+    flex-wrap: wrap;
+}
+.vital-web-wrap .vw-section__title {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--vw-text);
+}
+.vital-web-wrap .vw-section__subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--vw-muted);
+}
+.vital-web-wrap .vw-muted { color: var(--vw-muted); font-size: 13px; }
+
+/* Scroll container for log */
+.vital-web-wrap .vw-log {
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 20px 24px;
+    background: #fbfbfc;
+}
+.vital-web-wrap .vw-log::-webkit-scrollbar { width: 10px; }
+.vital-web-wrap .vw-log::-webkit-scrollbar-track { background: #f0f0f1; border-radius: 5px; }
+.vital-web-wrap .vw-log::-webkit-scrollbar-thumb { background: #c3c4c7; border-radius: 5px; border: 2px solid #f0f0f1; }
+.vital-web-wrap .vw-log::-webkit-scrollbar-thumb:hover { background: #a7aaad; }
+
+.vital-web-wrap .vw-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--vw-muted);
+}
+.vital-web-wrap .vw-empty .dashicons {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    color: #c3c4c7;
+    margin-bottom: 10px;
+}
+.vital-web-wrap .vw-empty p { margin: 0; font-size: 14px; }
+
+/* Run (one pasada) */
+.vital-web-wrap .vw-run {
+    background: var(--vw-card);
+    border: 1px solid var(--vw-border-soft);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+.vital-web-wrap .vw-run:last-child { margin-bottom: 0; }
+.vital-web-wrap .vw-run--latest {
+    border-color: #c7d2fe;
+    box-shadow: 0 1px 4px rgba(56,88,233,0.08);
+}
+.vital-web-wrap .vw-run__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    background: #f6f7f7;
+    border-bottom: 1px solid var(--vw-border-soft);
+    flex-wrap: wrap;
+}
+.vital-web-wrap .vw-run--latest .vw-run__header {
+    background: #f0f4ff;
+    border-bottom-color: #dbe3ff;
+}
+.vital-web-wrap .vw-run__heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.vital-web-wrap .vw-run__tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    background: var(--vw-accent);
+    color: #fff;
+}
+.vital-web-wrap .vw-run__tag--muted {
+    background: #e7e7e9;
+    color: #50575e;
+}
+.vital-web-wrap .vw-run__date {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vw-text);
+}
+.vital-web-wrap .vw-run__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--vw-muted);
+}
+.vital-web-wrap .vw-run__status .vw-status-pill__dot { width: 8px; height: 8px; box-shadow: none; }
+.vital-web-wrap .vw-run__status--ok .vw-status-pill__dot { background: var(--vw-ok); }
+.vital-web-wrap .vw-run__status--aviso .vw-status-pill__dot { background: var(--vw-aviso); }
+.vital-web-wrap .vw-run__status--problema .vw-status-pill__dot { background: var(--vw-problema); }
+
+/* Items inside a run */
+.vital-web-wrap .vw-run__items { padding: 6px 0; }
+.vital-web-wrap .vw-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0f0f1;
+}
+.vital-web-wrap .vw-item:last-child { border-bottom: none; }
+.vital-web-wrap .vw-item__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #f6f7f7;
+    color: #646970;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.vital-web-wrap .vw-item__icon .dashicons { font-size: 18px; width: 18px; height: 18px; }
+.vital-web-wrap .vw-item--ok .vw-item__icon { color: #2a8a3a; background: #edf7ee; }
+.vital-web-wrap .vw-item--aviso .vw-item__icon { color: #9a6b00; background: #fcf6e6; }
+.vital-web-wrap .vw-item--problema .vw-item__icon { color: #b32d2e; background: #fcf0f1; }
+.vital-web-wrap .vw-item__body { flex: 1; min-width: 0; }
+.vital-web-wrap .vw-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+.vital-web-wrap .vw-item__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vw-text);
+}
+.vital-web-wrap .vw-item__msg {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #3c434a;
+}
+.vital-web-wrap .vw-item__action {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--vw-muted);
+}
+.vital-web-wrap .vw-item__action-label {
+    font-weight: 600;
+    color: #50575e;
+}
+
+.vital-web-wrap .vw-log-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--vw-border-soft);
+    background: #fff;
+}
+
+/* Responsive */
+@media screen and (max-width: 960px) {
+    .vital-web-wrap .vw-header { flex-direction: column; align-items: flex-start; }
+    .vital-web-wrap .vw-header__actions { width: 100%; justify-content: space-between; }
+}
+@media screen and (max-width: 782px) {
+    .vital-web-wrap .vw-cards { grid-template-columns: 1fr; }
+    .vital-web-wrap .vw-section__header { flex-direction: column; align-items: flex-start; }
+    .vital-web-wrap .vw-log { padding: 14px; max-height: 420px; }
+    .vital-web-wrap .vw-item { padding: 12px 10px; }
+    .vital-web-wrap .vw-run__header { padding: 12px 14px; }
+    .vital-web-wrap .vw-header__actions { flex-direction: column; align-items: flex-start; }
+    .vital-web-wrap .vw-status-pill { width: 100%; justify-content: center; }
+    .vital-web-wrap .vw-header__form, .vital-web-wrap .vw-btn-primary.button-primary { width: 100%; justify-content: center; }
+}
