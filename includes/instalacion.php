@@ -31,10 +31,17 @@ function vital_web_instalar() {
     dbDelta($sql);
 
     add_option('vital_web_db_version', '1.0');
+    if (false === get_option('vital_web_backup', false)) {
+        add_option('vital_web_backup', vitalweb_backup_opciones_defecto(), '', false);
+    }
 
     vital_web_programar_cron();
+    if (function_exists('vitalweb_backup_programar_cron')) {
+        vitalweb_backup_programar_cron();
+    }
 }
 
 function vital_web_desactivar() {
     wp_clear_scheduled_hook('vitalweb_cron_diario');
+    wp_clear_scheduled_hook('vitalweb_cron_backup');
 }

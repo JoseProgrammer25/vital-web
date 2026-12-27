@@ -315,6 +315,168 @@ function vital_web_render_pantalla() {
                 <?php endif; ?>
             </div>
         </div>
+
+        <?php vitalweb_render_backup_section(); ?>
+    </div>
+    <?php
+}function vitalweb_render_backup_section() {
+    if (!function_exists('vitalweb_backup_get_opciones')) {
+        return;
+    }
+    $opciones = vitalweb_backup_get_opciones();
+    $estado = vitalweb_backup_estado_ultima();
+    $lista = vitalweb_backup_listar();
+    $externo = !empty($opciones['externo_activo']);
+    $msg = isset($_GET['vw_backup_msg']) ? sanitize_key(wp_unslash($_GET['vw_backup_msg'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $avisos = array(
+        'ajustes' => array('success', 'Ajustes de copias guardados.'),
+        'creada'  => array('success', 'Copia creada correctamente.'),
+        'error'   => array('error', 'La copia no se pudo crear. Revisa la bitácora para ver la causa.'),
+        'borrada' => array('success', 'Copia borrada.'),
+        'externo' => array('warning', 'Las copias propias están desactivadas porque usas un plugin externo.'),
+    );
+
+    $ultima_ok = ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' === $estado['registro']['estado']);
+    $ultima_texto = 'Todavía no hay copias registradas.';
+    if (!empty($estado['archivo'])) {
+        $ultima_texto = 'Última copia: ' . vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])) . ' (' . size_format($estado['archivo']['tamano'], 2) . ')';
+        if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
+            $ultima_texto .= ' — la última ejecución registró un problema.';
+        }
+    } elseif ($estado['registro']) {
+        $ultima_texto = 'Último intento: ' . vital_web_formatear_fecha($estado['registro']['ejecutado_en']) . ' — ' . vital_web_mensaje_resumen($estado['registro']['mensaje']);
+    }
+
+    $freq_labels = array(
+        'desactivado' => 'Desactivado',
+        'daily'       => 'Diariamente',
+        'weekly'      => 'Semanalmente',
+        'monthly'     => 'Mensualmente',
+        'yearly'      => 'Anualmente',
+    );
+    $prox = wp_next_scheduled('vitalweb_cron_backup');
+    ?>
+    <div class="vw-section vw-backup-section" id="vw-copias">
+        <div class="vw-section__header">
+            <div>
+                <h2 class="vw-section__title">Copias de seguridad</h2>
+                <p class="vw-section__subtitle">Copia completa (base de datos + wp-content). La restauración se hace manualmente.</p>
+            </div>
+            <div class="vw-section__meta">
+                <span class="vw-muted"><?php echo esc_html($ultima_texto); ?></span>
+            </div>
+        </div>
+
+        <div class="vw-backup-body">
+            <?php if (isset($avisos[$msg])) : ?>
+                <div class="notice notice-<?php echo esc_attr($avisos[$msg][0]); ?> inline vw-notice"><p><?php echo esc_html($avisos[$msg][1]); ?></p></div>
+            <?php endif; ?>
+
+            <div class="vw-backup-grid">
+                <div class="vw-backup-card">
+                    <h3 class="vw-backup-card__title">Ajustes</h3>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-backup-form">
+                        <input type="hidden" name="action" value="vitalweb_backup_guardar">
+                        <?php wp_nonce_field('vitalweb_backup_ajustes', 'vitalweb_backup_nonce'); ?>
+
+                        <label class="vw-field vw-field--check">
+                            <input type="checkbox" name="vital_web_backup[externo_activo]" value="1" <?php checked($externo, true); ?>>
+                            <span>Yo uso otro plugin para las copias</span>
+                        </label>
+
+                        <label class="vw-field">
+                            <span class="vw-field__label">Nombre del plugin externo (ej. UpdraftPlus)</span>
+                            <input type="text" class="regular-text" name="vital_web_backup[externo_nombre]" value="<?php echo esc_attr($opciones['externo_nombre']); ?>" placeholder="UpdraftPlus, Akeeba, Duplicator...">
+                        </label>
+
+                        <label class="vw-field">
+                            <span class="vw-field__label">Frecuencia automática</span>
+                            <select name="vital_web_backup[frecuencia]" <?php disabled($externo); ?>>
+                                <?php foreach ($freq_labels as $valor => $etiqueta) : ?>
+                                    <option value="<?php echo esc_attr($valor); ?>" <?php selected($opciones['frecuencia'], $valor); ?>><?php echo esc_html($etiqueta); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if ($externo) : ?>
+                                <span class="vw-field__help">Desactivada porque usas un plugin externo.</span>
+                            <?php elseif ($prox) : ?>
+                                <span class="vw-field__help">Próxima copia automática: <?php echo esc_html(vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $prox + (get_option('gmt_offset') * HOUR_IN_SECONDS)))); ?>.</span>
+                            <?php else : ?>
+                                <span class="vw-field__help">La copia automática está desactivada.</span>
+                            <?php endif; ?>
+                        </label>
+
+                        <label class="vw-field">
+                            <span class="vw-field__label">Copias a conservar</span>
+                            <input type="number" min="1" max="20" name="vital_web_backup[retencion]" value="<?php echo esc_attr((string) $opciones['retencion']); ?>" class="small-text">
+                            <span class="vw-field__help">Se guardan las últimas N y se borran las más antiguas.</span>
+                        </label>
+
+                        <p class="vw-backup-actions">
+                            <button type="submit" class="button button-primary">Guardar ajustes</button>
+                        </p>
+                    </form>
+                </div>
+
+                <div class="vw-backup-card">
+                    <h3 class="vw-backup-card__title">Copia manual</h3>
+                    <?php if ($externo) : ?>
+                        <div class="vw-backup-notice vw-backup-notice--info">
+                            <p><strong>Las copias las gestiona <?php echo esc_html($opciones['externo_nombre'] !== '' ? $opciones['externo_nombre'] : 'otro plugin'); ?>.</strong></p>
+                            <p>Vital Web no creará copias propias mientras este modo esté activo. Solo comprueba que el plugin indicado esté presente.</p>
+                        </div>
+                    <?php else : ?>
+                        <p class="vw-muted">Crea una copia completa ahora mismo (base de datos + wp-content). Puede tardar según el tamaño del sitio.</p>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="vitalweb_backup_crear">
+                            <?php wp_nonce_field('vitalweb_backup_crear', 'vitalweb_backup_crear_nonce'); ?>
+                            <button type="submit" class="button button-secondary">
+                                <span class="dashicons dashicons-database" aria-hidden="true"></span> Crear copia ahora
+                            </button>
+                        </form>
+                    <?php endif; ?>
+
+                    <div class="vw-backup-state">
+                        <span class="vw-badge <?php echo $ultima_ok ? 'vw-badge--ok' : (!empty($estado['archivo']) ? 'vw-badge--aviso' : 'vw-badge--desconocido'); ?>">
+                            <?php echo $ultima_ok ? 'Última copia correcta' : (!empty($estado['archivo']) ? 'Copia disponible' : 'Sin copias'); ?>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vw-backup-list">
+                <h3 class="vw-backup-card__title">Copias guardadas</h3>
+                <?php if (empty($lista)) : ?>
+                    <p class="vw-muted">No hay copias guardadas en la carpeta de Vital Web.</p>
+                <?php else : ?>
+                    <table class="widefat striped vw-backup-table">
+                        <thead>
+                            <tr>
+                                <th>Archivo</th>
+                                <th>Fecha</th>
+                                <th>Tamaño</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($lista as $copia) :
+                                $descargar = wp_nonce_url(add_query_arg(array('action' => 'vitalweb_backup_descargar', 'archivo' => $copia['nombre']), admin_url('admin-post.php')), 'vitalweb_backup_descargar_' . $copia['nombre']);
+                                $borrar = wp_nonce_url(add_query_arg(array('action' => 'vitalweb_backup_borrar', 'archivo' => $copia['nombre']), admin_url('admin-post.php')), 'vitalweb_backup_borrar_' . $copia['nombre']);
+                                ?>
+                                <tr>
+                                    <td><code><?php echo esc_html($copia['nombre']); ?></code></td>
+                                    <td><?php echo esc_html(vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $copia['fecha']))); ?></td>
+                                    <td><?php echo esc_html(size_format($copia['tamano'], 2)); ?></td>
+                                    <td class="vw-backup-table__actions">
+                                        <a class="button button-small" href="<?php echo esc_url($descargar); ?>">Descargar</a>
+                                        <a class="button button-small button-link-delete" href="<?php echo esc_url($borrar); ?>" onclick="return confirm('¿Borrar esta copia? Esta acción no se puede deshacer.');">Borrar</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
     <?php
 }

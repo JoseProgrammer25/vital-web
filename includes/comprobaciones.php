@@ -611,6 +611,23 @@ function vital_web_marcas_de_valor($valor, &$marcas, $profundidad = 0) {
 }
 
 function vital_web_comprobar_ultima_copia() {
+    // Modo externo: Vital Web no hace copias, solo comprueba el plugin indicado.
+    if (function_exists('vitalweb_backup_comprobar_externo')) {
+        $externo = vitalweb_backup_comprobar_externo();
+        if (is_array($externo)) {
+            return $externo;
+        }
+    }
+
+    // Primero: copias propias de Vital Web.
+    $hallazgos = array();
+    if (function_exists('vitalweb_backup_listar')) {
+        $propias = vitalweb_backup_listar();
+        if (!empty($propias)) {
+            $hallazgos['Vital Web'] = (int) $propias[0]['fecha'];
+        }
+    }
+
     $origenes = array(
         'updraftplus_last_backup_time'  => 'UpdraftPlus',
         'updraftplus_backup_results'    => 'UpdraftPlus',
@@ -622,8 +639,6 @@ function vital_web_comprobar_ultima_copia() {
         'vaultpress_last_backup'        => 'VaultPress',
         'aiowpm_last_backup'            => 'All-in-One WP Migration',
     );
-
-    $hallazgos = array();
 
     foreach ($origenes as $opcion => $etiqueta) {
         $valor = get_option($opcion, false);
