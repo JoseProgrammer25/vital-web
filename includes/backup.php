@@ -548,6 +548,7 @@ function vitalweb_backup_accion_guardar_ajustes() {
     check_admin_referer('vitalweb_backup_ajustes', 'vitalweb_backup_nonce');
 
     $input = isset($_POST['vital_web_backup']) && is_array($_POST['vital_web_backup']) ? wp_unslash($_POST['vital_web_backup']) : array();
+    $input['externo_activo'] = !empty($input['externo_activo']) ? 1 : 0;
     $opciones = vitalweb_backup_actualizar_opciones($input);
     vitalweb_backup_programar_cron($opciones['externo_activo'] ? 'desactivado' : $opciones['frecuencia']);
 
