@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /*
 Plugin Name: Vital Web
 Plugin URI: 403studio/vitalweb.com
