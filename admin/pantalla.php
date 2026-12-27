@@ -328,12 +328,17 @@ function vital_web_render_pantalla() {
     $lista = vitalweb_backup_listar();
     $externo = !empty($opciones['externo_activo']);
     $msg = isset($_GET['vw_backup_msg']) ? sanitize_key(wp_unslash($_GET['vw_backup_msg'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $restore_file = isset($_GET['vw_restore_file']) ? sanitize_file_name(wp_unslash($_GET['vw_restore_file'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $restore_err = isset($_GET['vw_restore_err']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_err'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $avisos = array(
         'ajustes' => array('success', 'Ajustes de copias guardados.'),
         'creada'  => array('success', 'Copia creada correctamente.'),
         'error'   => array('error', 'La copia no se pudo crear. Revisa la bitácora para ver la causa.'),
         'borrada' => array('success', 'Copia borrada.'),
         'externo' => array('warning', 'Las copias propias están desactivadas porque usas un plugin externo.'),
+        'restaurada' => array('success', 'Copia restaurada correctamente. La base de datos y wp-content se han recuperado al estado de la copia.'),
+        'restore_error' => array('error', 'La restauración falló: ' . ($restore_err !== '' ? $restore_err : 'revisa la bitácora para ver el detalle.')),
+        'confirmar' => array('warning', 'Confirma la restauración: esta acción sobrescribirá la base de datos y los archivos actuales.'),
     );
 
     $ultima_ok = ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' === $estado['registro']['estado']);
@@ -341,10 +346,10 @@ function vital_web_render_pantalla() {
     if (!empty($estado['archivo'])) {
         $ultima_texto = 'Última copia: ' . vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])) . ' (' . size_format($estado['archivo']['tamano'], 2) . ')';
         if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
-            $ultima_texto .= ' — la última ejecución registró un problema.';
+            $ultima_texto .= ' - la última ejecución registró un problema.';
         }
     } elseif ($estado['registro']) {
-        $ultima_texto = 'Último intento: ' . vital_web_formatear_fecha($estado['registro']['ejecutado_en']) . ' — ' . vital_web_mensaje_resumen($estado['registro']['mensaje']);
+        $ultima_texto = 'Último intento: ' . vital_web_formatear_fecha($estado['registro']['ejecutado_en']) . ' - ' . vital_web_mensaje_resumen($estado['registro']['mensaje']);
     }
 
     $freq_labels = array(
@@ -360,7 +365,7 @@ function vital_web_render_pantalla() {
         <div class="vw-section__header">
             <div>
                 <h2 class="vw-section__title">Copias de seguridad</h2>
-                <p class="vw-section__subtitle">Copia completa (base de datos + wp-content). La restauración se hace manualmente.</p>
+                <p class="vw-section__subtitle">Copia completa (base de datos + wp-content). La restauración sobrescribe el sitio actual.</p>
             </div>
             <div class="vw-section__meta">
                 <span class="vw-muted"><?php echo esc_html($ultima_texto); ?></span>
@@ -445,6 +450,7 @@ function vital_web_render_pantalla() {
 
             <div class="vw-backup-list">
                 <h3 class="vw-backup-card__title">Copias guardadas</h3>
+                <p class="vw-restore-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <strong>Restaurar está pensado para entornos de prueba.</strong> Sobrescribe la base de datos y los archivos actuales. Antes de restaurar se crea automáticamente una copia de rescate.</p>
                 <?php if (empty($lista)) : ?>
                     <p class="vw-muted">No hay copias guardadas en la carpeta de Vital Web.</p>
                 <?php else : ?>
@@ -461,6 +467,7 @@ function vital_web_render_pantalla() {
                             <?php foreach ($lista as $copia) :
                                 $descargar = wp_nonce_url(add_query_arg(array('action' => 'vitalweb_backup_descargar', 'archivo' => $copia['nombre']), admin_url('admin-post.php')), 'vitalweb_backup_descargar_' . $copia['nombre']);
                                 $borrar = wp_nonce_url(add_query_arg(array('action' => 'vitalweb_backup_borrar', 'archivo' => $copia['nombre']), admin_url('admin-post.php')), 'vitalweb_backup_borrar_' . $copia['nombre']);
+                                $es_confirmar = ($msg === 'confirmar' && $restore_file === $copia['nombre']);
                                 ?>
                                 <tr>
                                     <td><code><?php echo esc_html($copia['nombre']); ?></code></td>
@@ -469,6 +476,24 @@ function vital_web_render_pantalla() {
                                     <td class="vw-backup-table__actions">
                                         <a class="button button-small" href="<?php echo esc_url($descargar); ?>">Descargar</a>
                                         <a class="button button-small button-link-delete" href="<?php echo esc_url($borrar); ?>" onclick="return confirm('¿Borrar esta copia? Esta acción no se puede deshacer.');">Borrar</a>
+                                        <?php if ($es_confirmar) : ?>
+                                            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-restore-form">
+                                                <input type="hidden" name="action" value="vitalweb_backup_restaurar">
+                                                <input type="hidden" name="archivo" value="<?php echo esc_attr($copia['nombre']); ?>">
+                                                <input type="hidden" name="vw_confirm_restore" value="RESTAURAR">
+                                                <?php wp_nonce_field('vitalweb_backup_restaurar_' . $copia['nombre']); ?>
+                                                <button type="submit" class="button button-small vw-btn-restore-confirm">Confirmar restauración</button>
+                                                <a class="button button-small" href="<?php echo esc_url(add_query_arg(array('page' => 'vital-web'), admin_url('admin.php'))); ?>">Cancelar</a>
+                                                <span class="vw-restore-confirm-text">Se va a sobrescribir la base de datos y wp-content. Se ha creado/creará una copia de rescate antes.</span>
+                                            </form>
+                                        <?php else : ?>
+                                            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-restore-form">
+                                                <input type="hidden" name="action" value="vitalweb_backup_restaurar">
+                                                <input type="hidden" name="archivo" value="<?php echo esc_attr($copia['nombre']); ?>">
+                                                <?php wp_nonce_field('vitalweb_backup_restaurar_' . $copia['nombre']); ?>
+                                                <button type="submit" class="button button-small vw-btn-restore">Restaurar</button>
+                                            </form>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

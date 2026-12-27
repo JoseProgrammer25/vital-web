@@ -433,3 +433,23 @@
     .vital-web-wrap .vw-backup-grid { grid-template-columns: 1fr; }
     .vital-web-wrap .vw-backup-table__actions { white-space: normal; }
 }
+/* Restore */
+.vital-web-wrap .vw-restore-warning {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    background: #fcf6e6;
+    border-left: 4px solid #dba617;
+    color: #6b4f00;
+    font-size: 13px;
+}
+.vital-web-wrap .vw-restore-warning .dashicons { color: #dba617; margin-right: 4px; }
+.vital-web-wrap .vw-restore-form { display: inline-block; margin-left: 4px; }
+.vital-web-wrap .vw-btn-restore { color: #8a4700 !important; border-color: #dba617 !important; }
+.vital-web-wrap .vw-btn-restore:hover { background: #fcf6e6 !important; }
+.vital-web-wrap .vw-btn-restore-confirm { background: #b32d2e !important; border-color: #b32d2e !important; color: #fff !important; }
+.vital-web-wrap .vw-btn-restore-confirm:hover { background: #8a2424 !important; border-color: #8a2424 !important; }
+.vital-web-wrap .vw-restore-confirm-text { display: inline-block; margin-left: 8px; font-size: 12px; color: #b32d2e; font-weight: 600; vertical-align: middle; }
+@media screen and (max-width: 782px) {
+    .vital-web-wrap .vw-restore-form { display: block; margin: 8px 0 0; }
+    .vital-web-wrap .vw-restore-confirm-text { display: block; margin: 8px 0 0; }
+}
