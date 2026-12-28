@@ -1,0 +1,719 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Vital Web 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-03-28 00:00+0000\n"
+"PO-Revision-Date: 2026-03-28 00:00+0000\n"
+"Last-Translator: Jose Antonio Becerra Morilla\n"
+"Language-Team: Spanish\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: vital-web\n"
+"X-Generator: manual\n"
+
+
+msgid "WordPress core"
+msgstr "Núcleo de WordPress"
+
+msgid "Checks executed and saved to the log."
+msgstr "Comprobaciones ejecutadas y guardadas en la bitácora."
+
+msgid "No data in the last check. Click \"Check now\" to update it."
+msgstr "Sin datos en lÚltima comprobación. Pulsa \"Revisar ahora\" para actualizarla."
+
+msgid "Health and maintenance for your site"
+msgstr "Salud y mantenimiento de tu sitio"
+
+msgid "Check now"
+msgstr "Revisar ahora"
+
+msgid "Checks log"
+msgstr "Bitácora de comprobaciones"
+
+msgid "Showing the last 20 runs."
+msgstr "Mostrando las últimas 20 pasadas."
+
+msgid "Showing the last 3 runs with full detail."
+msgstr "Mostrando las 3 últimas pasadas con todo su detalle."
+
+msgid "Last check: %s"
+msgstrÚltima revisión: %s"
+
+msgid "No records yet. Click <strong>Check now</strong> to create the first run."
+msgstr "No hay registros todavía. Pulsa <strong>Revisar ahora</strong> para crear la primera pasada."
+
+msgid "Latest check"
+msgstrÚltima comprobación"
+
+msgid "Previous check"
+msgstr "Comprobación anterior"
+
+msgid "What to do:"
+msgstr "Qué hacer:"
+
+msgid "Show only the last 3"
+msgstr "Ver solo las 3 últimas"
+
+msgid "Show full history"
+msgstr "Ver historial completo"
+
+msgid "Recent activity"
+msgstr "Actividad reciente"
+
+msgid "Operational events for backups and restores (not checks)."
+msgstr "Eventos operativos de copias y restauraciones (no son comprobaciones)."
+
+msgid "No recent activity."
+msgstr "No hay actividad reciente."
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "The backup could not be created. Check the log for the cause."
+msgstr "No se pudo crear la copia. Revisa la bitácora para ver la causa."
+
+msgid "Restore completed with issues. "
+msgstr "Restauración completada con incidencias. "
+
+msgid "Restore failed: "
+msgstr "La restauración falló: "
+
+msgid "Confirm the restore: this action will overwrite the current database and files."
+msgstr "Confirma la restauración: esta acción sobrescribirá la base de datos y los archivos actuales."
+
+msgid "No backups registered yet."
+msgstr "Todavía no hay copias registradas."
+
+msgid "Backups"
+msgstr "Copias de seguridad"
+
+msgid "Full backup (database + wp-content). Restoring overwrites the current site."
+msgstr "Copia completa (base de datos + wp-content). Restaurar sobrescribe el sitio actual."
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "I use another plugin for backups"
+msgstr "Uso otro plugin para las copias"
+
+msgid "External plugin name (e.g. UpdraftPlus)"
+msgstr "Nombre del plugin externo (p. ej. UpdraftPlus)"
+
+msgid "Automatic frequency"
+msgstr "Frecuencia automática"
+
+msgid "Disabled because you use an external plugin."
+msgstr "Desactivado porque usas un plugin externo."
+
+msgid "Next automatic backup: %s."
+msgstr "Próxima copia automática: %s."
+
+msgid "Automatic backups are disabled."
+msgstr "Las copias automáticas están desactivadas."
+
+msgid "Backups to keep"
+msgstr "Copias a conservar"
+
+msgid "The last N backups are kept and older ones are deleted."
+msgstr "Se conservan las últimas N copias y se borran las más antiguas."
+
+msgid "Save settings"
+msgstr "Guardar ajustes"
+
+msgid "Manual backup"
+msgstr "Copia manual"
+
+msgid "Backups are managed by %s."
+msgstr "Las copias las gestiona %s."
+
+msgid "another plugin"
+msgstr "otro plugin"
+
+msgid "Vital Web will not create its own backups while this mode is active. It only checks that the indicated plugin is present."
+msgstr "Vital Web no creará sus propias copias mientras este modo esté activo. Solo comprueba que el plugin indicado esté presente."
+
+msgid "Create a full backup now (database + wp-content). It may take a while depending on site size."
+msgstr "Crea ahora una copia completa (base de datos + wp-content). Puede tardar un poco según el tamaño del sitio."
+
+msgid "Create backup now"
+msgstr "Crear copia ahora"
+
+msgid "Last backup OK"
+msgstrÚltima copia OK"
+
+msgid "Backup available"
+msgstr "Copia disponible"
+
+msgid "No backups"
+msgstr "Sin copias"
+
+msgid "Saved backups"
+msgstr "Copias guardadas"
+
+msgid "Restore is intended for test environments."
+msgstr "La restauración está pensada para entornos de prueba."
+
+msgid "It overwrites the current database and files. A rescue backup is created automatically before restoring."
+msgstr "Sobrescribe la base de datos y los archivos actuales. Antes de restaurar se crea automáticamente una copia de rescate."
+
+msgid "No backups stored in the Vital Web folder."
+msgstr "No hay copias guardadas en la carpeta de Vital Web."
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Delete this backup? This action cannot be undone."
+msgstr "¿Borrar esta copia? Esta acción no se puede deshacer."
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Confirm restore"
+msgstr "Confirmar restauración"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "The database and wp-content will be overwritten. A rescue backup has been/will be created first."
+msgstr "Se sobrescribirán la base de datos y wp-content. Antes se ha creado o se creará una copia de rescate."
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "The backups folder could not be created."
+msgstr "No se pudo crear la carpeta de copias."
+
+msgid "The SQL backup file could not be created."
+msgstr "No se pudo crear el archivo SQL de la copia."
+
+msgid "Database tables could not be read."
+msgstr "No se pudieron leer las tablas de la base de datos."
+
+msgid "Table structure could not be read: %s."
+msgstr "No se pudo leer la estructura de la tabla: %s."
+
+msgid "The ZipArchive extension is not available on this server."
+msgstr "La extensión ZipArchive no está disponible en este servidor."
+
+msgid "The backup ZIP file could not be created."
+msgstr "No se pudo crear el archivo ZIP de la copia."
+
+msgid "The ZIP file was not generated correctly."
+msgstr "El archivo ZIP no se gener? correctamente."
+
+msgid "The backup could not be created: %s"
+msgstr "No se pudo crear la copia: %s"
+
+msgid "The backup could not be created: the ZipArchive extension is not available on this server."
+msgstr "No se pudo crear la copia: la extensión ZipArchive no está disponible en este servidor."
+
+msgid "Size warning: wp-content exceeds 2 GB (%s). The backup may be slow or fail on this server. Attempting anyway."
+msgstr "Aviso de tamaño: wp-content supera los 2 GB (%s). La copia puede ser lenta o fallar en este servidor. Se intentará de todos modos."
+
+msgid "Backup created successfully (%1$s, %2$s seconds, stored %3$s). File: %4$s.%5$s"
+msgstr "Copia creada correctamente (%1$s, %2$s segundos, guardadas %3$s). Archivo: %4$s.%5$s"
+
+msgid "You do not have permission."
+msgstr "No tienes permisos."
+
+msgid "The backups folder could not be accessed."
+msgstr "No se pudo acceder a la carpeta de copias."
+
+msgid "Backup manually deleted: %s."
+msgstr "Copia borrada manualmente: %s."
+
+msgid "Backups are managed by an external plugin, but no name was specified."
+msgstr "Las copias las gestiona un plugin externo, pero no se indicó su nombre."
+
+msgid "Enter the backup plugin name in the Backups section so Vital Web can check whether it is active."
+msgstr "Indica el nombre del plugin de copias en la sección Copias de seguridad para que Vital Web pueda comprobar si esté activo."
+
+msgid "Backups are managed by \"%1$s\" and the plugin is active (%2$s)."
+msgstr "Las copias las gestiona \"%1$s\" y el plugin esté activo (%2$s)."
+
+msgid "Check inside %1$s that the last backup completed successfully and is stored outside the server."
+msgstr "Comprueba dentro de %1$s que la última copia se completó correctamente y está guardada fuera del servidor."
+
+msgid "Backups should be managed by \"%s\", but no active plugin with that name was detected. There is no Vital Web backup for this check."
+msgstr "Las copias deber?an gestionarlas \"%s\", pero no se ha detectado un plugin activo con ese nombre. No hay copia propia de Vital Web para esta comprobaci?n."
+
+msgid "Activate or reinstall %1$s, or change the setting in Vital Web if you use another backup plugin."
+msgstr "Activa o reinstala %1$s, o cambia el ajuste en Vital Web si usas otro plugin de copias."
+
+msgid "Could not check the WordPress core because update information is not available."
+msgstr "No se pudo comprobar el núcleo de WordPress porque la información de actualizaciones no está disponible."
+
+msgid "Check Dashboard -> Updates manually to see if a new WordPress version is available and apply it after making a full backup."
+msgstr "Revisa Escritorio -> Actualizaciones manualmente para ver si hay una nueva versión de WordPress disponible y aplícala tras hacer una copia completa."
+
+msgid "WordPress is on version %s and has no pending updates."
+msgstr "WordPress está en la versión %s y no tiene actualizaciones pendientes."
+
+msgid "Keep automatic core updates enabled and review this row on each log run."
+msgstr "Mantén activadas las actualizaciones automáticas del núcleo y revisa esta fila en cada pasada."
+
+msgid "WordPress %1$s has a pending update to %2$s (%3$s), first seen %4$d %5$s ago."
+msgstr "WordPress %1$s tiene una actualización pendiente a %2$s (%3$s), detectada por primera vez hace %4$d %5$s."
+
+msgid "major version"
+msgstr "versión mayor"
+
+msgid "maintenance release"
+msgstr "versión de mantenimiento"
+
+msgid "it is a major version change"
+msgstr "es un cambio de versión mayor"
+
+msgid "it has been pending for more than 30 days"
+msgstr "lleva más de 30 días pendiente"
+
+msgid "Reason: %s."
+msgstr "Motivo: %s."
+
+msgid "Make a full backup of files and database, check plugin and theme compatibility with %s, then update core; if unsure, test on a staging copy first and verify the site afterwards."
+msgstr "Haga una copia completa de archivos y base de datos, revise la compatibilidad de plugins y temas con %s y actualice el núcleo; si hay dudas, pruebe primero en una copia del sitio y compruebe la web al terminar."
+
+msgid "Make a full backup and update core from Dashboard -> Updates; then verify the site and forms still work."
+msgstr "Haga una copia completa y actualice el núcleo desde Escritorio -> Actualizaciones; compruebe después que la web y los formularios siguen funcionando."
+
+msgid "Could not check plugin and theme status because update information is not available."
+msgstr "No se pudo comprobar el estado de plugins y temas porque la información de actualizaciones no está disponible."
+
+msgid "Check Dashboard -> Updates manually for pending plugins and themes, make a backup before updating, and verify the site after each update."
+msgstr "Revisa Escritorio -> Actualizaciones manualmente para ver plugins y temas pendientes, haz copia antes de actualizar y verifica el sitio tras cada actualización."
+
+msgid "There are no pending plugin or theme updates."
+msgstr "No hay actualizaciones pendientes de plugins ni temas."
+
+msgid "Keep automatic updates enabled and review changelogs before applying non-automatic updates."
+msgstr "Mantén activadas las actualizaciones automáticas y revisa los cambios antes de aplicar las que no sean automáticas."
+
+msgid " (just detected)"
+msgstr " (recién detectado)"
+
+msgid "Review each changelog, make a full backup, and update plugins/themes one by one verifying the site after each; prioritize the ones pending the longest."
+msgstr "Revisa cada registro de cambios, haz una copia completa y actualiza plugins/temas uno a uno verificando el sitio después de cada uno; prioriza los que lleven más tiempo pendientes."
+
+msgid "Review each pending changelog, make a full backup, and apply updates from Dashboard -> Updates, verifying the site when done."
+msgstr "Revisa los cambios pendientes, haz una copia completa y aplica las actualizaciones desde Escritorio -> Actualizaciones, verificando el sitio al terminar."
+
+msgid "Could not query the plugin directory because PHP does not allow plugins_api."
+msgstr "No se pudo consultar el directorio de plugins porque PHP no permite plugins_api."
+
+msgid "Manually check in Plugins -> Add New or on wordpress.org the last-updated date and \"Tested up to\" value for each active plugin, and replace those without maintenance."
+msgstr "Revise manualmente en Plugins -> AAñadir nuevo o en wordpress.org la fecha deúltima actualización y el valor \"Probado hasta\" de cada plugin activo y sustituya los que estén sin mantenimiento."
+
+msgid "There are no active plugins that may be abandoned."
+msgstr "No hay plugins activos que puedan estar abandonados."
+
+msgid "If you install new plugins, check their last published date and compatibility with your WordPress version first, and keep regular backups."
+msgstr "Si instalas plugins nuevos, comprueba antes su fecha dúltima publicación y su compatibilidad con tu versión de WordPress, y mantén copias de seguridad periódicas."
+
+msgid "last published %s"
+msgstrúltima publicación %s"
+
+msgid "Could not query the WordPress directory for the %d active plugins."
+msgstr "No se pudo consultar el directorio de WordPress para los %d plugins activos."
+
+msgid "Check the connection to wordpress.org and that PHP allows network requests; in the meantime manually review each active plugin."
+msgstr "Comprueba la conexión con wordpress.org y que PHP permite peticiones de red; mientras tanto revisa manualmente cada plugin activo."
+
+msgid "Of the %d active plugins checked, none has gone more than two years without an update or is two major WordPress versions behind."
+msgstr "De los %d plugins activos revisados, ninguno lleva más de dos años sin actualizarse ni va dos versiones mayores de WordPress por detrás."
+
+msgid "Keep reviewing plugin updates and replace any plugin whose author stops maintaining it."
+msgstr "Sigue revisando las actualizaciones de plugins y sustituye cualquier plugin cuyo autor deje de mantenerlo."
+
+msgid "no publication for more than two years: "
+msgstr "sin publicación desde hace más de dos años: "
+
+msgid "two or more major WordPress versions behind: "
+msgstr "dos o más versiones mayores de WordPress por detrás: "
+
+msgid "Abandonment signals detected among %1$d active plugins: %2$s."
+msgstr "Se detectaron señales de abandono entre %1$d plugins activos: %2$s."
+
+msgid "For each flagged plugin, find a maintained alternative or deactivate and remove it after making a backup; confirm it is not essential first and test the site after the change."
+msgstr "Para cada plugin señalado, busca una alternativa mantenida o desactívalo y elimínalo tras hacer una copia; confirma antes que no es imprescindible y prueba el sitio después del cambio."
+
+msgid "Could not check the PHP error log because file-reading functions are disabled."
+msgstr "No se pudo comprobar el registro de errores de PHP porque las funciones de lectura de archivos están desactivadas."
+
+msgid "Enable fopen, fseek, fread, filesize, and fclose on the hosting, or manually review the PHP error log from the server panel."
+msgstr "Activa fopen, fseek, fread, filesize y fclose en el hosting, o revisa manualmente el registro de errores de PHP desde el panel del servidor."
+
+msgid "Could not check the PHP error log: logging is off, the file does not exist, or it is not readable."
+msgstr "No se pudo comprobar el registro de errores de PHP: el registro está apagado, el archivo no existe o no es legible."
+
+msgid "Enable PHP error logging in the hosting panel using the error_log directive and make sure the file is readable so the next check only counts new errors."
+msgstr "Activa el registro de errores de PHP en el panel del hosting usando la directiva error_log y asegúrate de que el archivo sea legible para que la próxima comprobación solo cuente errores nuevos."
+
+msgid "Could not check the PHP error log because its size could not be determined."
+msgstr "No se pudo comprobar el registro de errores de PHP porque no se pudo determinar su tamaño."
+
+msgid "Check the log file permissions on the hosting and run the check again when it is readable."
+msgstr "Revisa los permisos del archivo de registro en el hosting y ejecuta la comprobación de nuevo cuando sea legible."
+
+msgid "Keep the hosting error log enabled so future checks only count lines added since then."
+msgstr "Mantén activado el registro de errores del hosting para que las próximas comprobaciones solo cuenten las líneas añadidas desde entonces."
+
+msgid "Could not check the PHP error log because the file could not be opened for reading."
+msgstr "No se pudo comprobar el registro de errores de PHP porque no se pudo abrir el archivo para lectura."
+
+msgid "Review the log file permissions on the hosting and run the check again when it can be read."
+msgstr "Revisa los permisos del archivo de registro en el hosting y ejecuta la comprobación de nuevo cuando se pueda leer."
+
+msgid "Could not check the PHP error log because reading the file failed."
+msgstr "No se pudo comprobar el registro de errores de PHP porque falló la lectura del archivo."
+
+msgid "Review disk space and permissions on the hosting and run the check again."
+msgstr "Review disk space and permissions on the hosting and run the check again."
+
+msgid "Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur."
+msgstr "Abre el registro de errores de PHP del hosting, localiza el error fatal más reciente, corrige o desactiva el plugin, tema o archivo que lo provoca y recarga el sitio para confirmar que no se repite."Fatal error\" m?s reciente, corrija o desactive el plugin, tema o archivo que lo provoca y recargue la web para comprobar que no se repite."
+
+msgid "Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk."
+msgstr "Revisa los nuevos avisos en el registro del hosting, identifica el plugin o tema que los genera y corrígelo o desactívalo antes de que llenen el disco."
+
+msgid "Review those warnings in the hosting error log and fix the cause before they accumulate; you do not need to enable WP_DEBUG."
+msgstr "Revisa esos avisos en el registro de errores del hosting y corrige la causa antes de que se acumulen; no necesitas activar WP_DEBUG."
+
+msgid "Keep the hosting error log enabled and check it if the site starts failing."
+msgstr "Mantén activado el registro de errores del hosting y revísalo si el sitio empieza a fallar."
+
+msgid "Could not check the SSL certificate because PHP network or OpenSSL functions are disabled."
+msgstr "No se pudo comprobar el certificado SSL porque las funciones de red u OpenSSL de PHP están desactivadas."
+
+msgid "Enable stream_socket_client, stream_context_get_params, and openssl_x509_parse on the hosting, or manually check the certificate expiration date in the hosting panel and schedule its renewal."
+msgstr "Activa stream_socket_client, stream_context_get_params y openssl_x509_parse en el hosting, o comprueba manualmente la fecha de caducódad del certificado en el panel del hosting y programa su renovación."
+
+msgid "Could not determine the site domain to check its SSL certificate."
+msgstr "No se pudo determinar el dominio del sitio para comprobar su certificado SSL."
+
+msgid "Could not open a TLS connection to %s to read the SSL certificate."
+msgstr "No se pudo abrir una conexión TLS a %s para leer el certificado SSL."
+
+msgid "Check on the hosting that the SSL certificate is installed and valid, port 443 is open, and PHP allows outbound connections; reinstall or renew the certificate if it has expired."
+msgstr "Comprueba en el hosting que el certificado SSL está instalado y es válido, que el puerto 443 está abierto y que PHP permite conexiones salientes; reinstala o renueva el certificado si ha caducódo."
+
+msgid "A TLS connection to %s was opened, but the certificate expiration date could not be read."
+msgstr "Se abrió una conexión TLS a %s, pero no se pudo leer la fecha de caducódad del certificado."
+
+msgid "Check in the hosting panel that the installed certificate is valid and complete its installation or renewal; then verify the site loads over HTTPS without warnings."
+msgstr "Comprueba en el panel del hosting que el certificado instalado es válido y completa su instalación o renovación; luego verifica que el sitio carga por HTTPS sin avisos."
+
+msgid "The SSL certificate for %1$s expired on %2$s (%3$d %4$s ago)."
+msgstr "El certificado SSL de %1$s caducó el %2$s (hace %3$d %4$s)."
+
+msgid "The SSL certificate for %1$s expires today, %2$s."
+msgstr "El certificado SSL de %1$s caducó hoy, %2$s."
+
+msgid "The SSL certificate for %1$s expires on %2$s (in %3$d %4$s)."
+msgstr "El certificado SSL de %1$s caducó el %2$s (en %3$d %4$s)."
+
+msgid "Renew and install the SSL certificate today from the hosting panel or with Let's Encrypt and confirm the site loads over HTTPS without security warnings."
+msgstr "Renueva e instala hoy el certificado SSL desde el panel del hosting o con Let's Encrypt y confirma que el sitio carga por HTTPS sin avisos de seguridad."
+
+msgid "Schedule certificate renewal this week, install the new one before %s, and verify it applies without browser warnings."
+msgstr "Programa la renovación del certificado esta semana, instala el nuevo antes del %s y verifica que se aplica sin avisos del navegador."
+
+msgid "Keep automatic certificate renewal enabled and watch this row to catch failed renewals before the final 21 days."
+msgstr "Mantén activada la renovación automática del certificado y vigila esta fila para detectar renovaciones fallidas antes de los últimos 21 días."
+
+msgid "backup folder"
+msgstr "carpeta de copias"
+
+msgid "The last backup date could not be checked: no readable records were found in known backup plugins or common server folders."
+msgstr "No se pudo comprobar la fecha de la última copia: no se encontraron registros legibles en plugins de copias conocidos ni en carpetas habituales del servidor."
+
+msgid "Manually confirm in the backup plugin or hosting panel when the last backup was made, schedule daily automatic backups stored outside the server, and note the date for future checks."
+msgstr "Confirma manualmente en el plugin de copias o en el panel del hosting cuándo se hizo la última copia, programa copias automáticas diarias guardadas fuera del servidor y anota la fecha para futuras comprobaciones."
+
+msgid "Last detectable backup on %1$s (%2$d %3$s ago), according to %4$s."
+msgstr "Última copia detectable el %1$s (hace %2$d %3$s), según %4$s."
+
+msgid "Make a full backup of files and database now and store it outside the server; then check why the automatic backup has not run for more than a week."
+msgstr "Haz ahora una copia completa de archivos y base de datos y guárdala fuera del servidor; luego revisa por qué la copia automática no se ha ejecutado en más de una semana."
+
+msgid "Keep automatic backups active and periodically verify that files are stored outside the server and can be restored."
+msgstr "Mantén activas las copias automáticas y verifica periódicamente que los archivos se guardan fuera del servidor y se pueden restaurar."
+
+msgid "Could not determine the server PHP version."
+msgstr "No se pudo determinar la versión de PHP del servidor."
+
+msgid "Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher."
+msgstr "Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher."
+
+msgid "The site is running PHP %s, below the recommended minimum of 8.1."
+msgstr "El sitio usa PHP %s, por debajo del mínimo recomendado de 8.1."
+
+msgid "Ask your hosting to switch PHP to 8.2 or higher, make a full backup first, and verify the site, plugins, and forms after the change."
+msgstr "Pide a tu hosting cambiar a PHP 8.2 o superior, haz una copia de seguridad completa antes y verifica el sitio, los plugins y los formularios tras el cambio."
+
+msgid "The site is running PHP %s, a version that should be updated."
+msgstr "El sitio usa PHP %s, una versión que conviene actualizar."
+
+msgid "Schedule an upgrade to PHP 8.3 or higher with your hosting, with a prior backup and plugin/theme testing before applying it in production."
+msgstr "Programa una actualización a PHP 8.3 o superior con tu hosting, con copia de seguridad previa y pruebas de plugins/temas antes de aplicarlo en producción."
+
+msgid "The site is running PHP %s, an up-to-date version."
+msgstr "El sitio usa PHP %s, una versión al día."
+
+msgid "Keep PHP up to date and watch hosting notices before each version change."
+msgstr "Mantén PHP al día y revisa los avisos del hosting antes de cada cambio de versión."
+
+msgid "Could not check disk space because PHP has disk_free_space or disk_total_space disabled."
+msgstr "No se pudo comprobar el espacio en disco porque PHP tiene desactivado disk_free_space o disk_total_space."
+
+msgid "Enable disk_free_space and disk_total_space on the hosting, or check available space in the hosting panel and free space if it is low."
+msgstr "Activa disk_free_space y disk_total_space en el hosting, o revisa el espacio disponible en el panel del hosting y libera espacio si está bajo."
+
+msgid "Could not check disk space because the server did not return the volume size."
+msgstr "No se pudo comprobar el espacio en disco porque el servidor no devolvió el tamaño del volumen."
+
+msgid "Check available space in the hosting panel and confirm ABSPATH points to a readable volume."
+msgstr "Revisa el espacio disponible en el panel del hosting y confirma que ABSPATH apunta a un volumen legible."
+
+msgid "%1$s free of %2$s on disk (%3$.1f%%)."
+msgstr "%1$s libres de %2$s en disco (%3$.1f%%)."
+
+msgid "Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases."
+msgstr "Libere espacio ahora: borre copias antiguas, archivos temporales y cach?s o ampl?e el plan del hosting antes de que el sitio deje de guardar archivos y bases de datos."
+
+msgid "Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free."
+msgstr "Programa una limpieza de copias y archivos temporales o amplía el espacio del hosting para que no baje del 10% libre."
+
+msgid "Keep the habit of cleaning old backups and caches and watch space before uploading large files or creating new backups."
+msgstr "Mantén el hábito de limpiar copias y cachés antiguas y vigila el espacio antes de subir archivos grandes o crear nuevas copias."
+
+msgid "Could not check the number of administrators."
+msgstr "No se pudo comprobar el número de administradores."
+
+msgid "Manually review Users -> All Users, filter by the Administrator role, and remove or downgrade accounts you do not recognize."
+msgstr "Revisa manualmente Usuarios -> Todos los usuarios, filtra por el rol Administrador y elimina o baja de rol las cuentas que no reconozcas."
+
+msgid "Manually review in Users which accounts truly need the administrator role and change the rest to editor or remove them; WordPress does not store last-login date by default, so confirm their activity with an access log."
+msgstr "Revisa manualmente en Usuarios qué cuentas necesitan realmente el rol de administrador y cambia el resto a editor o elimínalas; WordPress no guarda la fecha del último acceso por defecto, así que confirma su actividad con un registro de accesos."
+
+msgid "Periodically review manually that these accounts are still legitimate and have strong passwords and two-step verification; WordPress does not store last-login date by default."
+msgstr "Revisa periódicamente de forma manual que estas cuentas sigan siendo legítimas y tengan contraseñas seguras y verificación en dos pasos; WordPress no guarda la fecha del último acceso por defecto."
+
+msgid "Plugin and theme updates"
+msgstr "Actualizaciones de plugins y temas"
+
+msgid "Abandoned plugins"
+msgstr "Plugins abandonados"
+
+msgid "PHP errors"
+msgstr "Errores de PHP"
+
+msgid "SSL certificate"
+msgstr "Certificado SSL"
+
+msgid "Last backup"
+msgstr "Última copia"
+
+msgid "PHP version"
+msgstr "Versión de PHP"
+
+msgid "Disk space"
+msgstr "Espacio en disco"
+
+msgid "Administrators"
+msgstr "Administradores"
+
+msgid "Comprobaciones"
+msgstr "Comprobaciones"
+
+msgid "Comprobación"
+msgstr "Comprobación"
+
+msgid "Estado"
+msgstr "Estado"
+
+msgid "Qué pasa"
+msgstr "Qué pasa"
+
+msgid "Qué tocar"
+msgstr "Qué tocar"
+
+msgid "day"
+msgid_plural "days"
+msgstr[0] "d?a"
+msgstr[1] "d?as"
+
+msgid "%1$d pending update (%2$s), first seen %3$d %4$s ago%5$s."
+msgid_plural "%1$d pending updates (%2$s), first seen %3$d %4$s ago%5$s."
+msgstr[0] "%1$d actualizaci?n pendiente (%2$s), vista por primera vez hace %3$d %4$s%5$s."
+msgstr[1] "%1$d actualizaciones pendientes (%2$s), la primera vista hace %3$d %4$s%5$s."
+
+msgid "There is %d account with the administrator role, more than the recommended two."
+msgid_plural "There are %d accounts with the administrator role, more than the recommended two."
+msgstr[0] "Hay %d cuenta con rol de administrador, m?s de las dos recomendadas."
+msgstr[1] "Hay %d cuentas con rol de administrador, m?s de las dos recomendadas."
+
+msgid "There is %d account with the administrator role, within the recommended limit."
+msgid_plural "There are %d accounts with the administrator role, within the recommended limit."
+msgstr[0] "Hay %d cuenta con rol de administrador, dentro de lo recomendable."
+msgstr[1] "Hay %d cuentas con rol de administrador, dentro de lo recomendable."
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Themes"
+msgstr "Temas"
+
+msgid "%s: no pending updates."
+msgstr "%s: sin actualizaciones pendientes."
+
+msgid "%1$s: %2$d pending update."
+msgid_plural "%1$s: %2$d pending updates."
+msgstr[0] "%1$s: %2$d pending update."
+msgstr[1] "%1$s: %2$d pending updates."
+
+msgid "The backup name is not valid."
+msgstr "El nombre de la copia no es válido."
+
+msgid "The requested backup does not exist in the plugin folder."
+msgstr "La copia solicitada no existe en la carpeta del plugin."
+
+msgid "The ZIP file does not exist or cannot be read."
+msgstr "El archivo ZIP no existe o no se puede leer."
+
+msgid "The ZIP file is damaged or cannot be opened."
+msgstr "El archivo ZIP está dañado o no se puede abrir."
+
+msgid "The backup does not contain a valid .sql file inside database/."
+msgstr "La copia no contiene un archivo .sql válido dentro de database/."
+
+msgid "The backup does not contain the wp-content folder."
+msgstr "La copia no contiene la carpeta wp-content."
+
+msgid "The ZIP could not be opened to extract the SQL."
+msgstr "No se pudo abrir el ZIP para extraer el SQL."
+
+msgid "The backup SQL file is empty or could not be read."
+msgstr "El archivo SQL de la copia está vacío o no se pudo leer."
+
+msgid "A temporary file for the SQL could not be created."
+msgstr "No se pudo crear un archivo temporal para el SQL."
+
+msgid "The temporary SQL file could not be written."
+msgstr "No se pudo escribir el SQL temporal."
+
+msgid "The extracted SQL could not be opened to restore the database."
+msgstr "No se pudo abrir el SQL extraído para restaurar la base de datos."
+
+msgid "Errors while executing restore SQL: %s"
+msgstr "Errores al ejecutar el SQL de restauración: %s"
+
+msgid "Database restore finished with errors. Statements executed: %1$d. %2$s"
+msgstr "La restauración de la base de datos terminó con errores. Sentencias ejecutadas: %1$d. %2$s"
+
+msgid "Folder could not be created: %s"
+msgstr "No se pudo crear la carpeta: %s"
+
+msgid "Folder could not be read: %s"
+msgstr "No se pudo leer la carpeta: %s"
+
+msgid "File could not be copied: %s"
+msgstr "No se pudo copiar el archivo: %s"
+
+msgid "A temporary folder to extract files could not be created."
+msgstr "No se pudo crear una carpeta temporal para extraer archivos."
+
+msgid "The ZIP could not be opened to restore files."
+msgstr "No se pudo abrir el ZIP para restaurar archivos."
+
+msgid "The backup contains unsafe paths and was aborted."
+msgstr "La copia contiene rutas inseguras y se ha abortado."
+
+msgid "The wp-content folder was not found inside the ZIP."
+msgstr "No se encontró la carpeta wp-content dentro del ZIP."
+
+msgid "Restore aborted (validation): %s"
+msgstr "Restauración abortada (validación): %s"
+
+msgid "Restore aborted before touching anything: the rescue backup could not be created. %s"
+msgstr "Restauración abortada antes de tocar nada: no se pudo crear la copia de rescate. %s"
+
+msgid "Restore failed at database step (SQL extraction) while restoring \"%1$s\": %2$s. Rescue backup: %3$s."
+msgstr "Restauraci?n fall? en el paso de base de datos (extracci?n SQL) al restaurar \"%1$s\": %2$s. Copia de rescate: %3$s."
+
+msgid "Restore failed at database step while executing SQL from \"%1$s\": %2$s. Rescue backup: %3$s."
+msgstr "Restauraci?n fall? en el paso de base de datos al ejecutar el SQL de \"%1$s\": %2$s. Copia de rescate: %3$s."
+
+msgid "Restore failed at files step (wp-content) while restoring \"%1$s\": %2$s. The database may have been restored. Rescue backup: %3$s."
+msgstr "Restauraci?n fall? en el paso de archivos (wp-content) al restaurar \"%1$s\": %2$s. La base de datos pudo haber sido restaurada. Copia de rescate: %3$s."
+
+msgid "Restore finished from \"%1$s\". Database: OK (%2$d statements). Files restored: %3$d of %4$d copied, %5$d failed."
+msgstr "Restauraci?n finalizada desde \"%1$s\". Base de datos: OK (%2$d sentencias). Archivos restaurados: %3$d de %4$d copiados, %5$d fallaron."
+
+msgid "Backup settings saved."
+msgstr "Ajustes de copias guardados."
+
+msgid "Backup created successfully."
+msgstr "Copia creada correctamente."
+
+msgid "Backup deleted."
+msgstr "Copia borrada."
+
+msgid "Built-in backups are disabled because you use an external plugin."
+msgstr "Las copias propias están desactivadas porque usas un plugin externo."
+
+msgid "Backup restored successfully."
+msgstr "Copia restaurada correctamente."
+
+msgid "The database and wp-content were restored to the backup state."
+msgstr "La base de datos y wp-content se han recuperado al estado de la copia."
+
+msgid "Check the log for details on failed files."
+msgstr "Revisa la bitácora para ver el detalle de los archivos fallidos."
+
+msgid "check the log for details."
+msgstr "revisa la bitácora para ver el detalle."
+
+msgid "Last backup: %1$s (%2$s)"
+msgstr "ÚÚltima copia: %1$s (%2$s)"
+
+msgid "the last run reported a problem."
+msgstr "la úÚltima ejecución registró un problema."
+
+msgid "Last attempt: %1$s - %2$s"
+msgstr "Último intento: %1$s - %2$s"
+
+msgid "Disabled"
+msgstr "Desactivado"
+
+msgid "Daily"
+msgstr "Diariamente"
+
+msgid "Weekly"
+msgstr "Semanalmente"
+
+msgid "Monthly"
+msgstr "Mensualmente"
+
+msgid "Yearly"
+msgstr "Anualmente"
