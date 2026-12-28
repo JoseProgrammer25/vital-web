@@ -11,7 +11,7 @@ function vital_web_registrar_menu() {
         'manage_options',
         'vital-web',
         'vital_web_render_pantalla',
-        'dashicons-clipboard',
+        'dashicons-heart',
         80
     );
 

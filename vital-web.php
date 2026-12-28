@@ -3,7 +3,7 @@
 Plugin Name: Vital Web
 Plugin URI: https://github.com/JoseProgrammer25/vital-web
 Description: Daily maintenance log for WordPress: checks your site, records what needs attention, and creates backups.
-Version: 0.8.0
+Version: 1.0.0
 Author: Jose Antonio Becerra Morilla
 Author URI: https://joseantoniosportfolio.netlify.app/
 License: GPL v2 or later
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('VITALWEB_VERSION', '0.8.0');
+define('VITALWEB_VERSION', '1.0.0');
 define('VITALWEB_PATH', plugin_dir_path(__FILE__));
 define('VITALWEB_URL', plugin_dir_url(__FILE__));
 

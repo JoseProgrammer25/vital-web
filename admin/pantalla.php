@@ -234,7 +234,7 @@ function vital_web_render_pantalla() {
     <div class="wrap vital-web-wrap">
         <div class="vw-header">
             <div class="vw-header__title">
-                <span class="vw-header__icon dashicons dashicons-heart" aria-hidden="true"></span>
+                <img class="vw-header__logo" src="<?php echo esc_url(VITALWEB_URL . 'assets/logo.jpeg'); ?>" alt="Vital Web" width="44" height="44">
                 <div>
                     <h1 class="vw-header__name">Vital Web</h1>
                     <p class="vw-header__tagline"><?php esc_html_e('Health and maintenance for your site', 'vital-web'); ?></p>
