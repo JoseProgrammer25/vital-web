@@ -14,7 +14,6 @@ msgstr ""
 "X-Domain: vital-web\n"
 "X-Generator: manual\n"
 
-
 msgid "WordPress core"
 msgstr "Núcleo de WordPress"
 
@@ -22,7 +21,7 @@ msgid "Checks executed and saved to the log."
 msgstr "Comprobaciones ejecutadas y guardadas en la bitácora."
 
 msgid "No data in the last check. Click \"Check now\" to update it."
-msgstr "Sin datos en lÚltima comprobación. Pulsa \"Revisar ahora\" para actualizarla."
+msgstr "Sin datos en la última comprobación. Pulsa \"Revisar ahora\" para actualizarla."
 
 msgid "Health and maintenance for your site"
 msgstr "Salud y mantenimiento de tu sitio"
@@ -40,13 +39,13 @@ msgid "Showing the last 3 runs with full detail."
 msgstr "Mostrando las 3 últimas pasadas con todo su detalle."
 
 msgid "Last check: %s"
-msgstrÚltima revisión: %s"
+msgstr "Última revisión: %s"
 
 msgid "No records yet. Click <strong>Check now</strong> to create the first run."
 msgstr "No hay registros todavía. Pulsa <strong>Revisar ahora</strong> para crear la primera pasada."
 
 msgid "Latest check"
-msgstrÚltima comprobación"
+msgstr "Última comprobación"
 
 msgid "Previous check"
 msgstr "Comprobación anterior"
@@ -151,7 +150,7 @@ msgid "Create backup now"
 msgstr "Crear copia ahora"
 
 msgid "Last backup OK"
-msgstrÚltima copia OK"
+msgstr "Última copia OK"
 
 msgid "Backup available"
 msgstr "Copia disponible"
@@ -201,8 +200,11 @@ msgstr "Se sobrescribirán la base de datos y wp-content. Antes se ha creado o s
 msgid "Restore"
 msgstr "Restaurar"
 
-msgid "The backups folder could not be created."
+msgid "The backups folder could not be created outside the public web root. Backup was not created."
 msgstr "No se pudo crear la carpeta de copias fuera de la raíz pública. No se creó la copia."
+
+msgid "outside the public web root"
+msgstr "fuera de la raíz pública"
 
 msgid "The SQL backup file could not be created."
 msgstr "No se pudo crear el archivo SQL de la copia."
@@ -220,7 +222,7 @@ msgid "The backup ZIP file could not be created."
 msgstr "No se pudo crear el archivo ZIP de la copia."
 
 msgid "The ZIP file was not generated correctly."
-msgstr "El archivo ZIP no se gener? correctamente."
+msgstr "El archivo ZIP no se generó correctamente."
 
 msgid "The backup could not be created: %s"
 msgstr "No se pudo crear la copia: %s"
@@ -247,16 +249,16 @@ msgid "Backups are managed by an external plugin, but no name was specified."
 msgstr "Las copias las gestiona un plugin externo, pero no se indicó su nombre."
 
 msgid "Enter the backup plugin name in the Backups section so Vital Web can check whether it is active."
-msgstr "Indica el nombre del plugin de copias en la sección Copias de seguridad para que Vital Web pueda comprobar si esté activo."
+msgstr "Indica el nombre del plugin de copias en la sección Copias de seguridad para que Vital Web pueda comprobar si está activo."
 
 msgid "Backups are managed by \"%1$s\" and the plugin is active (%2$s)."
-msgstr "Las copias las gestiona \"%1$s\" y el plugin esté activo (%2$s)."
+msgstr "Las copias las gestiona \"%1$s\" y el plugin está activo (%2$s)."
 
 msgid "Check inside %1$s that the last backup completed successfully and is stored outside the server."
 msgstr "Comprueba dentro de %1$s que la última copia se completó correctamente y está guardada fuera del servidor."
 
 msgid "Backups should be managed by \"%s\", but no active plugin with that name was detected. There is no Vital Web backup for this check."
-msgstr "Las copias deber?an gestionarlas \"%s\", pero no se ha detectado un plugin activo con ese nombre. No hay copia propia de Vital Web para esta comprobaci?n."
+msgstr "Las copias deberían gestionarlas \"%s\", pero no se ha detectado un plugin activo con ese nombre. No hay copia propia de Vital Web para esta comprobación."
 
 msgid "Activate or reinstall %1$s, or change the setting in Vital Web if you use another backup plugin."
 msgstr "Activa o reinstala %1$s, o cambia el ajuste en Vital Web si usas otro plugin de copias."
@@ -322,16 +324,16 @@ msgid "Could not query the plugin directory because PHP does not allow plugins_a
 msgstr "No se pudo consultar el directorio de plugins porque PHP no permite plugins_api."
 
 msgid "Manually check in Plugins -> Add New or on wordpress.org the last-updated date and \"Tested up to\" value for each active plugin, and replace those without maintenance."
-msgstr "Revise manualmente en Plugins -> AAñadir nuevo o en wordpress.org la fecha deúltima actualización y el valor \"Probado hasta\" de cada plugin activo y sustituya los que estén sin mantenimiento."
+msgstr "Revise manualmente en Plugins -> Añadir nuevo o en wordpress.org la fecha de última actualización y el valor \"Probado hasta\" de cada plugin activo y sustituya los que estén sin mantenimiento."
 
 msgid "There are no active plugins that may be abandoned."
 msgstr "No hay plugins activos que puedan estar abandonados."
 
 msgid "If you install new plugins, check their last published date and compatibility with your WordPress version first, and keep regular backups."
-msgstr "Si instalas plugins nuevos, comprueba antes su fecha dúltima publicación y su compatibilidad con tu versión de WordPress, y mantén copias de seguridad periódicas."
+msgstr "Si instalas plugins nuevos, comprueba antes su fecha de última publicación y su compatibilidad con tu versión de WordPress, y mantén copias de seguridad periódicas."
 
 msgid "last published %s"
-msgstrúltima publicación %s"
+msgstr "última publicación %s"
 
 msgid "Could not query the WordPress directory for the %d active plugins."
 msgstr "No se pudo consultar el directorio de WordPress para los %d plugins activos."
@@ -388,10 +390,10 @@ msgid "Could not check the PHP error log because reading the file failed."
 msgstr "No se pudo comprobar el registro de errores de PHP porque falló la lectura del archivo."
 
 msgid "Review disk space and permissions on the hosting and run the check again."
-msgstr "Review disk space and permissions on the hosting and run the check again."
+msgstr "Revisa el espacio en disco y los permisos en el hosting y ejecuta la comprobación de nuevo."
 
 msgid "Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur."
-msgstr "Abre el registro de errores de PHP del hosting, localiza el error fatal más reciente, corrige o desactiva el plugin, tema o archivo que lo provoca y recarga el sitio para confirmar que no se repite."Fatal error\" m?s reciente, corrija o desactive el plugin, tema o archivo que lo provoca y recargue la web para comprobar que no se repite."
+msgstr "Abre el registro de errores de PHP del hosting, localiza el error fatal más reciente, corrige o desactiva el plugin, tema o archivo que lo provoca y recarga el sitio para confirmar que no se repite."
 
 msgid "Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk."
 msgstr "Revisa los nuevos avisos en el registro del hosting, identifica el plugin o tema que los genera y corrígelo o desactívalo antes de que llenen el disco."
@@ -406,7 +408,7 @@ msgid "Could not check the SSL certificate because PHP network or OpenSSL functi
 msgstr "No se pudo comprobar el certificado SSL porque las funciones de red u OpenSSL de PHP están desactivadas."
 
 msgid "Enable stream_socket_client, stream_context_get_params, and openssl_x509_parse on the hosting, or manually check the certificate expiration date in the hosting panel and schedule its renewal."
-msgstr "Activa stream_socket_client, stream_context_get_params y openssl_x509_parse en el hosting, o comprueba manualmente la fecha de caducódad del certificado en el panel del hosting y programa su renovación."
+msgstr "Activa stream_socket_client, stream_context_get_params y openssl_x509_parse en el hosting, o comprueba manualmente la fecha de caducidad del certificado en el panel del hosting y programa su renovación."
 
 msgid "Could not determine the site domain to check its SSL certificate."
 msgstr "No se pudo determinar el dominio del sitio para comprobar su certificado SSL."
@@ -415,10 +417,10 @@ msgid "Could not open a TLS connection to %s to read the SSL certificate."
 msgstr "No se pudo abrir una conexión TLS a %s para leer el certificado SSL."
 
 msgid "Check on the hosting that the SSL certificate is installed and valid, port 443 is open, and PHP allows outbound connections; reinstall or renew the certificate if it has expired."
-msgstr "Comprueba en el hosting que el certificado SSL está instalado y es válido, que el puerto 443 está abierto y que PHP permite conexiones salientes; reinstala o renueva el certificado si ha caducódo."
+msgstr "Comprueba en el hosting que el certificado SSL está instalado y es válido, que el puerto 443 está abierto y que PHP permite conexiones salientes; reinstala o renueva el certificado si ha caducado."
 
 msgid "A TLS connection to %s was opened, but the certificate expiration date could not be read."
-msgstr "Se abrió una conexión TLS a %s, pero no se pudo leer la fecha de caducódad del certificado."
+msgstr "Se abrió una conexión TLS a %s, pero no se pudo leer la fecha de caducidad del certificado."
 
 msgid "Check in the hosting panel that the installed certificate is valid and complete its installation or renewal; then verify the site loads over HTTPS without warnings."
 msgstr "Comprueba en el panel del hosting que el certificado instalado es válido y completa su instalación o renovación; luego verifica que el sitio carga por HTTPS sin avisos."
@@ -427,10 +429,10 @@ msgid "The SSL certificate for %1$s expired on %2$s (%3$d %4$s ago)."
 msgstr "El certificado SSL de %1$s caducó el %2$s (hace %3$d %4$s)."
 
 msgid "The SSL certificate for %1$s expires today, %2$s."
-msgstr "El certificado SSL de %1$s caducó hoy, %2$s."
+msgstr "El certificado SSL de %1$s caduca hoy, %2$s."
 
 msgid "The SSL certificate for %1$s expires on %2$s (in %3$d %4$s)."
-msgstr "El certificado SSL de %1$s caducó el %2$s (en %3$d %4$s)."
+msgstr "El certificado SSL de %1$s caduca el %2$s (en %3$d %4$s)."
 
 msgid "Renew and install the SSL certificate today from the hosting panel or with Let's Encrypt and confirm the site loads over HTTPS without security warnings."
 msgstr "Renueva e instala hoy el certificado SSL desde el panel del hosting o con Let's Encrypt y confirma que el sitio carga por HTTPS sin avisos de seguridad."
@@ -463,7 +465,7 @@ msgid "Could not determine the server PHP version."
 msgstr "No se pudo determinar la versión de PHP del servidor."
 
 msgid "Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher."
-msgstr "Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher."
+msgstr "Comprueba la versión de PHP en el panel del hosting o con `php -v` y asegúrate de que sea 8.3 o superior."
 
 msgid "The site is running PHP %s, below the recommended minimum of 8.1."
 msgstr "El sitio usa PHP %s, por debajo del mínimo recomendado de 8.1."
@@ -499,7 +501,7 @@ msgid "%1$s free of %2$s on disk (%3$.1f%%)."
 msgstr "%1$s libres de %2$s en disco (%3$.1f%%)."
 
 msgid "Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases."
-msgstr "Libere espacio ahora: borre copias antiguas, archivos temporales y cach?s o ampl?e el plan del hosting antes de que el sitio deje de guardar archivos y bases de datos."
+msgstr "Libera espacio ahora: borra copias antiguas, archivos temporales y cachés o amplía el plan del hosting antes de que el sitio deje de guardar archivos y bases de datos."
 
 msgid "Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free."
 msgstr "Programa una limpieza de copias y archivos temporales o amplía el espacio del hosting para que no baje del 10% libre."
@@ -560,18 +562,18 @@ msgstr "Qué tocar"
 
 msgid "day"
 msgid_plural "days"
-msgstr[0] "d?a"
-msgstr[1] "d?as"
+msgstr[0] "día"
+msgstr[1] "días"
 
 msgid "%1$d pending update (%2$s), first seen %3$d %4$s ago%5$s."
 msgid_plural "%1$d pending updates (%2$s), first seen %3$d %4$s ago%5$s."
-msgstr[0] "%1$d actualizaci?n pendiente (%2$s), vista por primera vez hace %3$d %4$s%5$s."
+msgstr[0] "%1$d actualización pendiente (%2$s), vista por primera vez hace %3$d %4$s%5$s."
 msgstr[1] "%1$d actualizaciones pendientes (%2$s), la primera vista hace %3$d %4$s%5$s."
 
 msgid "There is %d account with the administrator role, more than the recommended two."
 msgid_plural "There are %d accounts with the administrator role, more than the recommended two."
-msgstr[0] "Hay %d cuenta con rol de administrador, m?s de las dos recomendadas."
-msgstr[1] "Hay %d cuentas con rol de administrador, m?s de las dos recomendadas."
+msgstr[0] "Hay %d cuenta con rol de administrador, más de las dos recomendadas."
+msgstr[1] "Hay %d cuentas con rol de administrador, más de las dos recomendadas."
 
 msgid "There is %d account with the administrator role, within the recommended limit."
 msgid_plural "There are %d accounts with the administrator role, within the recommended limit."
@@ -589,8 +591,8 @@ msgstr "%s: sin actualizaciones pendientes."
 
 msgid "%1$s: %2$d pending update."
 msgid_plural "%1$s: %2$d pending updates."
-msgstr[0] "%1$s: %2$d pending update."
-msgstr[1] "%1$s: %2$d pending updates."
+msgstr[0] "%1$s: %2$d actualización pendiente."
+msgstr[1] "%1$s: %2$d actualizaciones pendientes."
 
 msgid "The backup name is not valid."
 msgstr "El nombre de la copia no es válido."
@@ -659,16 +661,19 @@ msgid "Restore aborted before touching anything: the rescue backup could not be 
 msgstr "Restauración abortada antes de tocar nada: no se pudo crear la copia de rescate. %s"
 
 msgid "Restore failed at database step (SQL extraction) while restoring \"%1$s\": %2$s. Rescue backup: %3$s."
-msgstr "Restauraci?n fall? en el paso de base de datos (extracci?n SQL) al restaurar \"%1$s\": %2$s. Copia de rescate: %3$s."
+msgstr "Restauración falló en el paso de base de datos (extracción SQL) al restaurar \"%1$s\": %2$s. Copia de rescate: %3$s."
 
 msgid "Restore failed at database step while executing SQL from \"%1$s\": %2$s. Rescue backup: %3$s."
-msgstr "Restauraci?n fall? en el paso de base de datos al ejecutar el SQL de \"%1$s\": %2$s. Copia de rescate: %3$s."
+msgstr "Restauración falló en el paso de base de datos al ejecutar el SQL de \"%1$s\": %2$s. Copia de rescate: %3$s."
 
 msgid "Restore failed at files step (wp-content) while restoring \"%1$s\": %2$s. The database may have been restored. Rescue backup: %3$s."
-msgstr "Restauraci?n fall? en el paso de archivos (wp-content) al restaurar \"%1$s\": %2$s. La base de datos pudo haber sido restaurada. Copia de rescate: %3$s."
+msgstr "Restauración falló en el paso de archivos (wp-content) al restaurar \"%1$s\": %2$s. La base de datos pudo haber sido restaurada. Copia de rescate: %3$s."
 
-msgid "Restore finished from \"%1$s\". Database: OK (%2$d statements). Files restored: %3$d of %4$d copied, %5$d failed."
-msgstr "Restauraci?n finalizada desde \"%1$s\". Base de datos: OK (%2$d sentencias). Archivos restaurados: %3$d de %4$d copiados, %5$d fallaron."
+msgid "Restore aborted before touching files: no SQL statements matching this site prefix were executed from \"%1$s\" (%2$d statements skipped due to other prefixes or disallowed syntax). Rescue backup: %3$s."
+msgstr "Restauración abortada antes de tocar archivos: no se ejecutó ninguna sentencia SQL con el prefijo de este sitio desde \"%1$s\" (%2$d sentencias omitidas por otros prefijos o sintaxis no permitida). Copia de rescate: %3$s."
+
+msgid "Restore finished from \"%1$s\". Database: OK (%2$d statements, %6$d skipped). Files restored: %3$d of %4$d copied, %5$d failed."
+msgstr "Restauración finalizada desde \"%1$s\". Base de datos: OK (%2$d sentencias, %6$d omitidas). Archivos restaurados: %3$d de %4$d copiados, %5$d fallaron."
 
 msgid "Backup settings saved."
 msgstr "Ajustes de copias guardados."
@@ -695,10 +700,10 @@ msgid "check the log for details."
 msgstr "revisa la bitácora para ver el detalle."
 
 msgid "Last backup: %1$s (%2$s)"
-msgstr "ÚÚltima copia: %1$s (%2$s)"
+msgstr "Última copia: %1$s (%2$s)"
 
 msgid "the last run reported a problem."
-msgstr "la úÚltima ejecución registró un problema."
+msgstr "la última ejecución registró un problema."
 
 msgid "Last attempt: %1$s - %2$s"
 msgstr "Último intento: %1$s - %2$s"

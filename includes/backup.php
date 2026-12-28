@@ -118,6 +118,7 @@ function vitalweb_backup_borrar_archivo($ruta) {
 function vitalweb_backup_es_nombre_valido($nombre) {
     return is_string($nombre) && (bool) preg_match('/^vw-backup-[A-Za-z0-9\-]+\.zip$/', $nombre);
 }
+
 function vitalweb_backup_registrar_bitacora($estado, $mensaje) {
     if (function_exists('vital_web_bitacora_insertar')) {
         vital_web_bitacora_insertar('copia_seguridad', $estado, $mensaje, current_time('mysql'));
@@ -348,7 +349,8 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     }
     return true;
 }
-function vitalweb_backup_purgar_antiguas($retencion) {
+
+function vitalweb_backup_purgar_antiguas($retencion, $excluir_archivos = array()) {
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
         return;
@@ -362,9 +364,28 @@ function vitalweb_backup_purgar_antiguas($retencion) {
     usort($archivos, function ($a, $b) {
         return @filemtime($b) - @filemtime($a);
     });
+
+    $excluidos = array();
+    if (is_array($excluir_archivos)) {
+        foreach ($excluir_archivos as $ex) {
+            if (!is_string($ex) || '' === $ex) {
+                continue;
+            }
+            $excluidos[basename($ex)] = true;
+            $real = realpath($ex);
+            if ($real) {
+                $excluidos[basename($real)] = true;
+            }
+        }
+    }
+
     $sobran = array_slice($archivos, $retencion);
     foreach ($sobran as $archivo) {
-        if (is_file($archivo) && vitalweb_backup_es_nombre_valido(basename($archivo))) {
+        $base = basename($archivo);
+        if (isset($excluidos[$base])) {
+            continue;
+        }
+        if (is_file($archivo) && vitalweb_backup_es_nombre_valido($base)) {
             vitalweb_backup_borrar_archivo($archivo);
         }
     }
@@ -411,7 +432,8 @@ function vitalweb_backup_estado_ultima() {
     }
     return array('archivo' => $ultima, 'registro' => $registro);
 }
-function vitalweb_ejecutar_backup() {
+
+function vitalweb_ejecutar_backup($excluir_purga = array(), $omitir_purga = false) {
     $inicio = microtime(true);
     $opciones = vitalweb_backup_get_opciones();
 
@@ -458,7 +480,9 @@ function vitalweb_ejecutar_backup() {
     $tamano_legible = function_exists('size_format') ? size_format($tamano, 2) : ($tamano . ' B');
     $ubicacion = __('outside the public web root', 'vital-web');
 
-    vitalweb_backup_purgar_antiguas($opciones['retencion']);
+    if (!$omitir_purga) {
+        vitalweb_backup_purgar_antiguas($opciones['retencion'], $excluir_purga);
+    }
 
     $aviso_tamano = '';
     $limite_aviso = 2 * 1024 * 1024 * 1024;
@@ -586,6 +610,7 @@ function vitalweb_backup_sanitizar_ajustes($input) {
     });
     return $limpias;
 }
+
 /* ---- Handlers admin-post (crear / descargar / borrar / guardar ajustes) ---- */
 
 function vitalweb_backup_accion_guardar_ajustes() {
@@ -678,7 +703,6 @@ function vitalweb_backup_accion_borrar() {
     $real_file = realpath($ruta);
     if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && is_file($real_file)) {
         vitalweb_backup_borrar_archivo($real_file);
-        /* translators: %s: value. */
         /* translators: %s: backup filename. */
         vitalweb_backup_registrar_bitacora('amarillo', sprintf(__('Backup manually deleted: %s.', 'vital-web'), $nombre));
     }
