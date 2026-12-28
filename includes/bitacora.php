@@ -31,13 +31,15 @@ function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutad
     );
     $format = array('%s', '%s', '%s', '%s', '%s');
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Writing to internal plugin log table; no cache needed for append-only log.
     $insertado = $wpdb->insert($tabla, $data, $format);
 
     if (false === $insertado) {
         // Compatibilidad si la columna tipo aun no existe.
         unset($data['tipo']);
         $format = array('%s', '%s', '%s', '%s');
-        $insertado = $wpdb->insert($tabla, $data, $format);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Writing to internal plugin log table; no cache needed for append-only log.
+    $insertado = $wpdb->insert($tabla, $data, $format);
         if (false === $insertado) {
             return false;
         }
@@ -83,5 +85,6 @@ function vital_web_bitacora_leer($args = array()) {
     $params[] = $limit;
     $params[] = $offset;
 
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is built from an internal table name and fixed WHERE clauses; data values use placeholders in $wpdb->prepare(); recent admin-only diagnostics, no cache needed.
     return $wpdb->get_results($wpdb->prepare($sql, $params), ARRAY_A);
 }

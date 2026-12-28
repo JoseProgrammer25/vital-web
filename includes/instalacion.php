@@ -13,14 +13,20 @@ function vital_web_tabla_bitacora() {
 function vital_web_migrar_tipo_bitacora() {
     global $wpdb;
     $tabla = vital_web_tabla_bitacora();
-    $columna = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$tabla} LIKE %s", 'tipo'));
+    // Table name comes from trusted $wpdb->prefix helper, not user input.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL on internal plugin table; table name is not user-controlled.
+    $columna = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM `{$tabla}` LIKE %s", 'tipo'));
     if (empty($columna)) {
-        $wpdb->query("ALTER TABLE {$tabla} ADD COLUMN tipo varchar(20) NOT NULL DEFAULT 'comprobacion' AFTER mensaje");
-        $wpdb->query("ALTER TABLE {$tabla} ADD INDEX tipo (tipo)");
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema migration on internal plugin table.
+        $wpdb->query("ALTER TABLE `{$tabla}` ADD COLUMN tipo varchar(20) NOT NULL DEFAULT 'comprobacion' AFTER mensaje");
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema migration on internal plugin table.
+        $wpdb->query("ALTER TABLE `{$tabla}` ADD INDEX tipo (tipo)");
     }
-    // Clasificar filas existentes: eventos conocidos => 'evento', resto => 'comprobacion'
-    $wpdb->query($wpdb->prepare("UPDATE {$tabla} SET tipo = %s WHERE comprobacion IN (%s, %s) AND (tipo = '' OR tipo = 'comprobacion')", 'evento', 'copia_seguridad', 'restauracion'));
-    $wpdb->query("UPDATE {$tabla} SET tipo = 'comprobacion' WHERE tipo = '' OR tipo IS NULL");
+    // Clasificar filas existentes: eventos conocidos => 'evento', resto => 'comprobacion'.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Data migration on internal plugin table.
+    $wpdb->query($wpdb->prepare("UPDATE `{$tabla}` SET tipo = %s WHERE comprobacion IN (%s, %s) AND (tipo = '' OR tipo = 'comprobacion')", 'evento', 'copia_seguridad', 'restauracion'));
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Data migration on internal plugin table.
+    $wpdb->query("UPDATE `{$tabla}` SET tipo = 'comprobacion' WHERE tipo = '' OR tipo IS NULL");
     update_option('vital_web_db_version', '1.1');
 }
 

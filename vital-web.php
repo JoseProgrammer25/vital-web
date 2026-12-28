@@ -29,6 +29,7 @@ require_once VITALWEB_PATH . 'admin/pantalla.php';
 require_once VITALWEB_PATH . 'admin/menu.php';
 
 function vital_web_cargar_textdomain() {
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Kept for compatibility with WP installs that ship no translations via translate.wordpress.org.
     load_plugin_textdomain('vital-web', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }
 add_action('init', 'vital_web_cargar_textdomain');

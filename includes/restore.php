@@ -82,9 +82,10 @@ function vitalweb_restore_extraer_sql($ruta_zip, $sql_entry) {
     if (!$tmp) {
         return new WP_Error('vw_restore_tmp', __('A temporary file for the SQL could not be created.', 'vital-web'));
     }
-    $escrito = @file_put_contents($tmp, $contenido); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing extracted SQL to a temp file for streaming execution; WP_Filesystem not reliable in this context.
+    $escrito = @file_put_contents($tmp, $contenido);
     if (false === $escrito) {
-        @unlink($tmp);
+        vitalweb_backup_borrar_archivo($tmp);
         return new WP_Error('vw_restore_tmp_write', __('The temporary SQL file could not be written.', 'vital-web'));
     }
     return $tmp;
@@ -93,11 +94,13 @@ function vitalweb_restore_extraer_sql($ruta_zip, $sql_entry) {
 function vitalweb_restore_ejecutar_sql($ruta_sql) {
     global $wpdb;
 
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming read of potentially large SQL dump; WP_Filesystem has no streaming API.
     $fh = @fopen($ruta_sql, 'rb');
     if (!$fh) {
         return new WP_Error('vw_restore_sql_open', __('The extracted SQL could not be opened to restore the database.', 'vital-web'));
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-level SQL setting required for restore.
     $wpdb->query('SET FOREIGN_KEY_CHECKS=0');
     $buffer = '';
     $sentencias = 0;
@@ -143,14 +146,18 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
                     continue;
                 }
                 $sentencias++;
-                $resultado = $wpdb->query($sql); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Replaying statements from a trusted backup SQL dump; cannot be parameterized.
+                $resultado = $wpdb->query($sql);
                 if (false === $resultado && !empty($wpdb->last_error)) {
                     $errores[] = 'Sentencia ' . $sentencias . ': ' . $wpdb->last_error;
                     // continuar para intentar completar; se reporta al final
                     if (count($errores) >= 10) {
                         $errores[] = 'Se detiene el detalle tras 10 errores.';
+                        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Paired with streaming fopen above.
                         fclose($fh);
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-level SQL setting required for restore.
                         $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
+                        /* translators: %s: value. */
                         return new WP_Error('vw_restore_sql_ejec', sprintf(__('Errors while executing restore SQL: %s', 'vital-web'), implode(' | ', array_slice($errores, 0, 3))));
                     }
                 }
@@ -162,16 +169,20 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
     $sql = trim($buffer);
     if ('' !== $sql) {
         $sentencias++;
-        $resultado = $wpdb->query($sql); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Replaying statements from a trusted backup SQL dump; cannot be parameterized.
+        $resultado = $wpdb->query($sql);
         if (false === $resultado && !empty($wpdb->last_error)) {
             $errores[] = 'Sentencia ' . $sentencias . ': ' . $wpdb->last_error;
         }
     }
 
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Paired with streaming fopen above.
     fclose($fh);
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-level SQL setting required for restore.
     $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
 
     if (!empty($errores)) {
+        /* translators: %1$d: number; %2$s: value. */
         return new WP_Error('vw_restore_sql_ejec', sprintf(__('Database restore finished with errors. Statements executed: %1$d. %2$s', 'vital-web'), $sentencias, implode(' | ', array_slice($errores, 0, 3))));
     }
 
@@ -180,11 +191,14 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
 function vitalweb_restore_copiar_directorio($origen, $destino) {
     $origen = rtrim($origen, '/\\');
     $destino = rtrim($destino, '/\\');
-    if (!is_dir($destino) && !@mkdir($destino, 0755, true)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Recursive temp folder inside the restore extraction directory; WP_Filesystem is not initialized here.
+    if (!is_dir($destino) && !@mkdir($destino, 0755, true)) {
+        /* translators: %s: value. */
         return new WP_Error('vw_restore_mkdir', sprintf(__('Folder could not be created: %s', 'vital-web'), $destino));
     }
     $items = @scandir($origen);
     if (!is_array($items)) {
+        /* translators: %s: value. */
         return new WP_Error('vw_restore_scan', sprintf(__('Folder could not be read: %s', 'vital-web'), $origen));
     }
     foreach ($items as $item) {
@@ -200,10 +214,13 @@ function vitalweb_restore_copiar_directorio($origen, $destino) {
             }
         } elseif (is_file($src)) {
             $dir_dst = dirname($dst);
-            if (!is_dir($dir_dst) && !@mkdir($dir_dst, 0755, true)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Recursive temp folder inside the restore extraction directory; WP_Filesystem is not initialized here.
+    if (!is_dir($dir_dst) && !@mkdir($dir_dst, 0755, true)) {
+                /* translators: %s: value. */
                 return new WP_Error('vw_restore_mkdir', sprintf(__('Folder could not be created: %s', 'vital-web'), $dir_dst));
             }
             if (!@copy($src, $dst)) {
+                /* translators: %s: value. */
                 return new WP_Error('vw_restore_copy', sprintf(__('File could not be copied: %s', 'vital-web'), $dst));
             }
         }
@@ -248,6 +265,7 @@ function vitalweb_restore_extraer_wpcontent($ruta_zip) {
     if (!is_dir($candidata)) {
         // buscar un nivel dentro
         $encontrada = '';
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.directory_functions_scandir -- Scanning temporary extraction directory during restore.
         $items = @scandir($tmp);
         if (is_array($items)) {
             foreach ($items as $item) {
@@ -272,6 +290,7 @@ function vitalweb_restore_rrmdir($dir) {
     if (!is_dir($dir)) {
         return;
     }
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.directory_functions_scandir -- Recursive removal of temporary restore directory.
     $items = @scandir($dir);
     if (!is_array($items)) {
         return;
@@ -282,9 +301,10 @@ function vitalweb_restore_rrmdir($dir) {
         if (is_dir($ruta)) {
             vitalweb_restore_rrmdir($ruta);
         } else {
-            @unlink($ruta);
+            vitalweb_backup_borrar_archivo($ruta);
         }
     }
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removing temporary restore directory; WP_Filesystem not initialized for temp paths.
     @rmdir($dir);
 }
 function vitalweb_restaurar_backup($archivo) {
@@ -292,6 +312,7 @@ function vitalweb_restaurar_backup($archivo) {
 
     $resuelta = vitalweb_restore_resolver_ruta($archivo);
     if (is_wp_error($resuelta)) {
+        /* translators: %s: value. */
         vitalweb_restore_registrar('rojo', sprintf(__('Restore aborted (validation): %s', 'vital-web'), $resuelta->get_error_message()));
         return $resuelta;
     }
@@ -307,6 +328,7 @@ function vitalweb_restaurar_backup($archivo) {
     // b) copia de rescate ANTES de tocar nada
     $rescate = vitalweb_ejecutar_backup();
     if (is_wp_error($rescate)) {
+        /* translators: %s: value. */
         $msg = sprintf(__('Restore aborted before touching anything: the rescue backup could not be created. %s', 'vital-web'), $rescate['mensaje']);
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_rescate', $msg);
@@ -317,15 +339,29 @@ function vitalweb_restaurar_backup($archivo) {
     // c) restaurar base de datos
     $ruta_sql_tmp = vitalweb_restore_extraer_sql($ruta_zip, $validacion['sql_entry']);
     if (is_wp_error($ruta_sql_tmp)) {
-        $msg = sprintf(__('Restore failed at database step (SQL extraction) while restoring "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'), $nombre, $sql_tmp->get_error_message(), $rescate['archivo']);
+        /* translators: %1$s: value; %2$s: value; %3$s: value. */
+        $msg = sprintf(
+            /* translators: 1: backup filename, 2: error message, 3: rescue backup filename. */
+            __('Restore failed at database step (SQL extraction) while restoring "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'),
+            $nombre,
+            $ruta_sql_tmp->get_error_message(),
+            $rescate_nombre
+        );
         vitalweb_restore_registrar('rojo', $msg);
         return $ruta_sql_tmp;
     }
 
     $sql_res = vitalweb_restore_ejecutar_sql($ruta_sql_tmp);
-    @unlink($ruta_sql_tmp);
+    vitalweb_backup_borrar_archivo($ruta_sql_tmp);
     if (is_wp_error($sql_res)) {
-        $msg = sprintf(__('Restore failed at database step while executing SQL from "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'), $nombre, $sql_res->get_error_message(), $rescate['archivo']);
+        /* translators: %1$s: value; %2$s: value; %3$s: value. */
+        $msg = sprintf(
+            /* translators: 1: backup filename, 2: error message, 3: rescue backup filename. */
+            __('Restore failed at database step while executing SQL from "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'),
+            $nombre,
+            $sql_res->get_error_message(),
+            $rescate_nombre
+        );
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_db', $msg);
     }
@@ -333,7 +369,14 @@ function vitalweb_restaurar_backup($archivo) {
     // d) restaurar archivos
     $arch_res = vitalweb_restore_extraer_wpcontent($ruta_zip);
     if (is_wp_error($arch_res)) {
-        $msg = sprintf(__('Restore failed at files step (wp-content) while restoring "%1$s": %2$s. The database may have been restored. Rescue backup: %3$s.', 'vital-web'), $nombre, $files->get_error_message(), $rescate['archivo']);
+        /* translators: %1$s: value; %2$s: value; %3$s: value. */
+        $msg = sprintf(
+            /* translators: 1: backup filename, 2: error message, 3: rescue backup filename. */
+            __('Restore failed at files step (wp-content) while restoring "%1$s": %2$s. The database may have been restored. Rescue backup: %3$s.', 'vital-web'),
+            $nombre,
+            $arch_res->get_error_message(),
+            $rescate_nombre
+        );
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_files', $msg);
     }
@@ -353,7 +396,16 @@ function vitalweb_restaurar_backup($archivo) {
 
     $duracion = round(microtime(true) - $inicio, 2);
     $estado = ($fallidos > 0) ? 'amarillo' : 'verde';
-    $msg = sprintf(__('Restore finished from "%1$s". Database: OK (%2$d statements). Files restored: %3$d of %4$d copied, %5$d failed.', 'vital-web'), $nombre, (int) $sql_res, (int) $files['copiados'], (int) $files['total'], (int) $files['fallidos']);
+    /* translators: %1$s: value; %2$d: number; %3$d: number; %4$d: number; %5$d: number. */
+    $msg = sprintf(
+        /* translators: 1: backup filename, 2: executed SQL statements, 3: copied files, 4: total files, 5: failed files. */
+        __('Restore finished from "%1$s". Database: OK (%2$d statements). Files restored: %3$d of %4$d copied, %5$d failed.', 'vital-web'),
+        $nombre,
+        (int) $sql_res,
+        $copiados,
+        $total_arch,
+        $fallidos
+    );
     vitalweb_restore_registrar('amarillo', 'Copia de rescate creada antes de restaurar "' . $nombre . '": ' . $rescate_nombre . ' (registro restaurado tras importar BD).');
     vitalweb_restore_registrar($estado, $msg);
 

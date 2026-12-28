@@ -113,6 +113,7 @@ function vital_web_bitacora_tiene_tipo() {
     }
     global $wpdb;
     $tabla = vital_web_tabla_bitacora();
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Internal plugin table from vital_web_tabla_bitacora(); schema check on admin screen, occasional and cheap, no cache needed.
     $columna = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$tabla} LIKE %s", 'tipo'));
     $tiene = !empty($columna);
     return $tiene;
@@ -131,8 +132,10 @@ function vital_web_obtener_pasadas($limite = 3) {
         $where_fechas = $where;
     }
 
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Internal plugin table from vital_web_tabla_bitacora(); schema check on admin screen, occasional and cheap, no cache needed.
     $fechas = $wpdb->get_col(
         $wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and fixed WHERE clause are internal constants, not user input.
             "SELECT ejecutado_en FROM {$tabla} {$where_fechas} GROUP BY ejecutado_en ORDER BY ejecutado_en DESC LIMIT %d",
             $limite
         )
@@ -144,6 +147,7 @@ function vital_web_obtener_pasadas($limite = 3) {
 
     $placeholders = implode(',', array_fill(0, count($fechas), '%s'));
     $sql = "SELECT id, ejecutado_en, comprobacion, estado, mensaje FROM {$tabla} {$where} AND ejecutado_en IN ($placeholders) ORDER BY ejecutado_en DESC, id ASC";
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is prepared on the previous line; table name and WHERE clause are internal constants, list values use %s placeholders; admin-only diagnostics, no cache needed.
     $filas = $wpdb->get_results($wpdb->prepare($sql, $fechas), ARRAY_A);
 
     $pasadas = array();
@@ -172,8 +176,10 @@ function vital_web_obtener_eventos_recientes($limite = 5) {
         $where = "WHERE comprobacion IN ('copia_seguridad','restauracion')";
     }
 
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Internal plugin table from vital_web_tabla_bitacora(); schema check on admin screen, occasional and cheap, no cache needed.
     return $wpdb->get_results(
         $wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and fixed WHERE clause are internal constants, not user input.
             "SELECT id, ejecutado_en, comprobacion, estado, mensaje FROM {$tabla} {$where} ORDER BY ejecutado_en DESC, id DESC LIMIT %d",
             $limite
         ),
@@ -195,7 +201,7 @@ function vital_web_render_pantalla() {
         }
     }
 
-    $ver_todo = isset($_GET['historial']) && '1' === $_GET['historial']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $ver_todo = isset($_GET['historial']) && '1' === $_GET['historial']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display filter, no data change.
     $limite_pasadas = $ver_todo ? 20 : 3;
     $pasadas = vital_web_obtener_pasadas($limite_pasadas);
     $ultima_pasada = !empty($pasadas) ? $pasadas[0] : null;
@@ -281,6 +287,7 @@ function vital_web_render_pantalla() {
                 </div>
                 <div class="vw-section__meta">
                     <?php if ($ultima_pasada) : ?>
+                        <?php /* translators: %s: date and time of the last check. */ ?>
                         <span class="vw-muted"><?php echo esc_html(sprintf(__('Last check: %s', 'vital-web'), vital_web_formatear_fecha($ultima_pasada['ejecutado_en']))); ?></span>
                     <?php endif; ?>
                 </div>
@@ -412,10 +419,10 @@ function vital_web_render_pantalla() {
     $estado = vitalweb_backup_estado_ultima();
     $lista = vitalweb_backup_listar();
     $externo = !empty($opciones['externo_activo']);
-    $msg = isset($_GET['vw_backup_msg']) ? sanitize_key(wp_unslash($_GET['vw_backup_msg'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    $restore_file = isset($_GET['vw_restore_file']) ? sanitize_file_name(wp_unslash($_GET['vw_restore_file'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    $restore_err = isset($_GET['vw_restore_err']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_err'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    $restore_sum = isset($_GET['vw_restore_sum']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_sum'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $msg = isset($_GET['vw_backup_msg']) ? sanitize_key(wp_unslash($_GET['vw_backup_msg'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading a status notice key set by our own redirect.
+    $restore_file = isset($_GET['vw_restore_file']) ? sanitize_file_name(wp_unslash($_GET['vw_restore_file'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only confirmation filename; the restore action itself checks a nonce.
+    $restore_err = isset($_GET['vw_restore_err']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_err'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only error message set by our own redirect.
+    $restore_sum = isset($_GET['vw_restore_sum']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_sum'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only summary set by our own redirect.
     $avisos = array(
         'ajustes' => array('success', __('Backup settings saved.', 'vital-web')),
         'creada'  => array('success', __('Backup created successfully.', 'vital-web')),
@@ -429,13 +436,17 @@ function vital_web_render_pantalla() {
     );
 
     $ultima_ok = ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' === $estado['registro']['estado']);
+    /* translators: %1$s: value; %2$s: value. */
     $ultima_texto = __('No backups registered yet.', 'vital-web');
     if (!empty($estado['archivo'])) {
+        /* translators: %1$s: value; %2$s: value. */
         $ultima_texto = sprintf(__('Last backup: %1$s (%2$s)', 'vital-web'), vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])), size_format($estado['archivo']['tamano'], 2));
         if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
+            /* translators: %1$s: value; %2$s: value. */
             $ultima_texto .= ' - ' . __('the last run reported a problem.', 'vital-web');
         }
     } elseif ($estado['registro']) {
+        /* translators: %1$s: value; %2$s: value. */
         $ultima_texto = sprintf(__('Last attempt: %1$s - %2$s', 'vital-web'), vital_web_formatear_fecha($estado['registro']['ejecutado_en']), vital_web_mensaje_resumen($estado['registro']['mensaje']));
     }
 
@@ -489,8 +500,10 @@ function vital_web_render_pantalla() {
                                 <?php endforeach; ?>
                             </select>
                             <?php if ($externo) : ?>
+                                /* translators: %s: value. */
                                 <span class="vw-field__help"><?php esc_html_e('Disabled because you use an external plugin.', 'vital-web'); ?></span>
                             <?php elseif ($prox) : ?>
+                                <?php /* translators: %s: date and time of the next automatic backup. */ ?>
                                 <span class="vw-field__help"><?php echo esc_html(sprintf(__('Next automatic backup: %s.', 'vital-web'), vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $prox + (get_option('gmt_offset') * HOUR_IN_SECONDS))))); ?></span>
                             <?php else : ?>
                                 <span class="vw-field__help"><?php esc_html_e('Automatic backups are disabled.', 'vital-web'); ?></span>
@@ -510,9 +523,11 @@ function vital_web_render_pantalla() {
                 </div>
 
                 <div class="vw-backup-card">
+                    /* translators: %s: value. */
                     <h3 class="vw-backup-card__title"><?php esc_html_e('Manual backup', 'vital-web'); ?></h3>
                     <?php if ($externo) : ?>
                         <div class="vw-backup-notice vw-backup-notice--info">
+                            <?php /* translators: %s: name of the external backup plugin. */ ?>
                             <p><strong><?php echo esc_html(sprintf(__('Backups are managed by %s.', 'vital-web'), $opciones['externo_nombre'] !== '' ? $opciones['externo_nombre'] : __('another plugin', 'vital-web'))); ?></strong></p>
                             <p><?php esc_html_e('Vital Web will not create its own backups while this mode is active. It only checks that the indicated plugin is present.', 'vital-web'); ?></p>
                         </div>

@@ -6,8 +6,10 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 global $wpdb;
 
-$tabla = $wpdb->prefix . 'vital_web_bitacora';
-$wpdb->query("DROP TABLE IF EXISTS {$tabla}");
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Uninstall script file scope; variable holds the plugin table name.
+$vital_web_tabla = $wpdb->prefix . 'vital_web_bitacora';
+// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Dropping internal plugin table on uninstall; table name comes from $wpdb->prefix.
+$wpdb->query("DROP TABLE IF EXISTS {$vital_web_tabla}");
 
 delete_option('vital_web_db_version');
 delete_option('vital_web_backup');
