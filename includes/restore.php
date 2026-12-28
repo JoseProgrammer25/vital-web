@@ -13,7 +13,7 @@ function vitalweb_restore_registrar($estado, $mensaje) {
 function vitalweb_restore_resolver_ruta($archivo) {
     $nombre = sanitize_file_name((string) $archivo);
     if (!function_exists('vitalweb_backup_es_nombre_valido') || !vitalweb_backup_es_nombre_valido($nombre)) {
-        return new WP_Error('vw_restore_nombre', 'El nombre de la copia no es válido.');
+        return new WP_Error('vw_restore_nombre', __('The backup name is not valid.', 'vital-web'));
     }
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
@@ -23,22 +23,22 @@ function vitalweb_restore_resolver_ruta($archivo) {
     $real_dir = realpath($dir_info['path']);
     $real_file = realpath($ruta);
     if (!$real_dir || !$real_file || strpos($real_file, $real_dir) !== 0 || !is_file($real_file)) {
-        return new WP_Error('vw_restore_noexiste', 'La copia solicitada no existe en la carpeta propia del plugin.');
+        return new WP_Error('vw_restore_noexiste', __('The requested backup does not exist in the plugin folder.', 'vital-web'));
     }
     return array('nombre' => $nombre, 'ruta' => $real_file, 'dir' => $real_dir);
 }
 
 function vitalweb_restore_validar_zip($ruta_zip) {
     if (!class_exists('ZipArchive')) {
-        return new WP_Error('vw_restore_zip', 'La extensión ZipArchive no está disponible en este servidor.');
+        return new WP_Error('vw_restore_zip', __('The ZipArchive extension is not available on this server.', 'vital-web'));
     }
     if (!is_file($ruta_zip) || !is_readable($ruta_zip)) {
-        return new WP_Error('vw_restore_lectura', 'El archivo ZIP no existe o no se puede leer.');
+        return new WP_Error('vw_restore_lectura', __('The ZIP file does not exist or cannot be read.', 'vital-web'));
     }
     $zip = new ZipArchive();
     $abierto = $zip->open($ruta_zip);
     if (true !== $abierto) {
-        return new WP_Error('vw_restore_zip_abierto', 'El archivo ZIP está dañado o no se puede abrir.');
+        return new WP_Error('vw_restore_zip_abierto', __('The ZIP file is damaged or cannot be opened.', 'vital-web'));
     }
 
     $tiene_sql = false;
@@ -61,31 +61,31 @@ function vitalweb_restore_validar_zip($ruta_zip) {
     $zip->close();
 
     if (!$tiene_sql) {
-        return new WP_Error('vw_restore_sin_sql', 'La copia no contiene un archivo .sql válido dentro de database/.');
+        return new WP_Error('vw_restore_sin_sql', __('The backup does not contain a valid .sql file inside database/.', 'vital-web'));
     }
     if (!$tiene_wp_content) {
-        return new WP_Error('vw_restore_sin_wpcontent', 'La copia no contiene la carpeta wp-content.');
+        return new WP_Error('vw_restore_sin_wpcontent', __('The backup does not contain the wp-content folder.', 'vital-web'));
     }
     return array('sql_entry' => $sql_entry);
 }
 function vitalweb_restore_extraer_sql($ruta_zip, $sql_entry) {
     $zip = new ZipArchive();
     if (true !== $zip->open($ruta_zip)) {
-        return new WP_Error('vw_restore_zip_abierto', 'No se pudo abrir el ZIP para extraer el SQL.');
+        return new WP_Error('vw_restore_zip_abierto', __('The ZIP could not be opened to extract the SQL.', 'vital-web'));
     }
     $contenido = $zip->getFromName($sql_entry);
     $zip->close();
     if (false === $contenido || '' === trim($contenido)) {
-        return new WP_Error('vw_restore_sql_vacio', 'El archivo SQL de la copia está vacío o no se pudo leer.');
+        return new WP_Error('vw_restore_sql_vacio', __('The backup SQL file is empty or could not be read.', 'vital-web'));
     }
     $tmp = wp_tempnam('vw-restore-');
     if (!$tmp) {
-        return new WP_Error('vw_restore_tmp', 'No se pudo crear un archivo temporal para el SQL.');
+        return new WP_Error('vw_restore_tmp', __('A temporary file for the SQL could not be created.', 'vital-web'));
     }
     $escrito = @file_put_contents($tmp, $contenido); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
     if (false === $escrito) {
         @unlink($tmp);
-        return new WP_Error('vw_restore_tmp_write', 'No se pudo escribir el SQL temporal.');
+        return new WP_Error('vw_restore_tmp_write', __('The temporary SQL file could not be written.', 'vital-web'));
     }
     return $tmp;
 }
@@ -95,7 +95,7 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
 
     $fh = @fopen($ruta_sql, 'rb');
     if (!$fh) {
-        return new WP_Error('vw_restore_sql_open', 'No se pudo abrir el SQL extraído para restaurar la base de datos.');
+        return new WP_Error('vw_restore_sql_open', __('The extracted SQL could not be opened to restore the database.', 'vital-web'));
     }
 
     $wpdb->query('SET FOREIGN_KEY_CHECKS=0');
@@ -151,7 +151,7 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
                         $errores[] = 'Se detiene el detalle tras 10 errores.';
                         fclose($fh);
                         $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
-                        return new WP_Error('vw_restore_sql_ejec', 'Errores al ejecutar el SQL de restauración. ' . implode(' | ', $errores));
+                        return new WP_Error('vw_restore_sql_ejec', sprintf(__('Errors while executing restore SQL: %s', 'vital-web'), implode(' | ', array_slice($errores, 0, 3))));
                     }
                 }
             }
@@ -172,7 +172,7 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
     $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
 
     if (!empty($errores)) {
-        return new WP_Error('vw_restore_sql_ejec', 'La restauración de la base de datos terminó con errores. ' . implode(' | ', $errores));
+        return new WP_Error('vw_restore_sql_ejec', sprintf(__('Database restore finished with errors. Statements executed: %1$d. %2$s', 'vital-web'), $sentencias, implode(' | ', array_slice($errores, 0, 3))));
     }
 
     return $sentencias;
@@ -181,11 +181,11 @@ function vitalweb_restore_copiar_directorio($origen, $destino) {
     $origen = rtrim($origen, '/\\');
     $destino = rtrim($destino, '/\\');
     if (!is_dir($destino) && !@mkdir($destino, 0755, true)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
-        return new WP_Error('vw_restore_mkdir', 'No se pudo crear la carpeta: ' . $destino);
+        return new WP_Error('vw_restore_mkdir', sprintf(__('Folder could not be created: %s', 'vital-web'), $destino));
     }
     $items = @scandir($origen);
     if (!is_array($items)) {
-        return new WP_Error('vw_restore_scan', 'No se pudo leer la carpeta: ' . $origen);
+        return new WP_Error('vw_restore_scan', sprintf(__('Folder could not be read: %s', 'vital-web'), $origen));
     }
     foreach ($items as $item) {
         if ('.' === $item || '..' === $item) {
@@ -201,10 +201,10 @@ function vitalweb_restore_copiar_directorio($origen, $destino) {
         } elseif (is_file($src)) {
             $dir_dst = dirname($dst);
             if (!is_dir($dir_dst) && !@mkdir($dir_dst, 0755, true)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
-                return new WP_Error('vw_restore_mkdir', 'No se pudo crear la carpeta: ' . $dir_dst);
+                return new WP_Error('vw_restore_mkdir', sprintf(__('Folder could not be created: %s', 'vital-web'), $dir_dst));
             }
             if (!@copy($src, $dst)) {
-                return new WP_Error('vw_restore_copy', 'No se pudo copiar el archivo: ' . $dst);
+                return new WP_Error('vw_restore_copy', sprintf(__('File could not be copied: %s', 'vital-web'), $dst));
             }
         }
     }
@@ -214,13 +214,13 @@ function vitalweb_restore_copiar_directorio($origen, $destino) {
 function vitalweb_restore_extraer_wpcontent($ruta_zip) {
     $tmp = trailingslashit(get_temp_dir()) . 'vw-restore-' . wp_generate_password(8, false, false);
     if (!wp_mkdir_p($tmp)) {
-        return new WP_Error('vw_restore_tmpdir', 'No se pudo crear la carpeta temporal para extraer archivos.');
+        return new WP_Error('vw_restore_tmpdir', __('A temporary folder to extract files could not be created.', 'vital-web'));
     }
 
     $zip = new ZipArchive();
     if (true !== $zip->open($ruta_zip)) {
         vitalweb_restore_rrmdir($tmp);
-        return new WP_Error('vw_restore_zip_abierto', 'No se pudo abrir el ZIP para restaurar archivos.');
+        return new WP_Error('vw_restore_zip_abierto', __('The ZIP could not be opened to restore files.', 'vital-web'));
     }
 
     // Extraer solo entradas bajo wp-content/
@@ -237,7 +237,7 @@ function vitalweb_restore_extraer_wpcontent($ruta_zip) {
         if (strpos($nombre, '../') !== false || strpos($nombre, '..\\') !== false) {
             $zip->close();
             vitalweb_restore_rrmdir($tmp);
-            return new WP_Error('vw_restore_traversal', 'La copia contiene rutas no seguras y se ha abortado.');
+            return new WP_Error('vw_restore_traversal', __('The backup contains unsafe paths and was aborted.', 'vital-web'));
         }
         $zip->extractTo($tmp, array($stat['name']));
     }
@@ -260,7 +260,7 @@ function vitalweb_restore_extraer_wpcontent($ruta_zip) {
     }
     if (!$candidata || !is_dir($candidata)) {
         vitalweb_restore_rrmdir($tmp);
-        return new WP_Error('vw_restore_wpcontent', 'No se encontró la carpeta wp-content dentro del ZIP.');
+        return new WP_Error('vw_restore_wpcontent', __('The wp-content folder was not found inside the ZIP.', 'vital-web'));
     }
 
     $res = vitalweb_restore_copiar_directorio($candidata, WP_CONTENT_DIR);
@@ -292,7 +292,7 @@ function vitalweb_restaurar_backup($archivo) {
 
     $resuelta = vitalweb_restore_resolver_ruta($archivo);
     if (is_wp_error($resuelta)) {
-        vitalweb_restore_registrar('rojo', 'Restauración abortada (validación): ' . $resuelta->get_error_message());
+        vitalweb_restore_registrar('rojo', sprintf(__('Restore aborted (validation): %s', 'vital-web'), $resuelta->get_error_message()));
         return $resuelta;
     }
     $nombre = $resuelta['nombre'];
@@ -307,7 +307,7 @@ function vitalweb_restaurar_backup($archivo) {
     // b) copia de rescate ANTES de tocar nada
     $rescate = vitalweb_ejecutar_backup();
     if (is_wp_error($rescate)) {
-        $msg = 'Restauración abortada antes de tocar nada: no se pudo crear la copia de rescate. ' . $rescate->get_error_message();
+        $msg = sprintf(__('Restore aborted before touching anything: the rescue backup could not be created. %s', 'vital-web'), $rescate['mensaje']);
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_rescate', $msg);
     }
@@ -317,7 +317,7 @@ function vitalweb_restaurar_backup($archivo) {
     // c) restaurar base de datos
     $ruta_sql_tmp = vitalweb_restore_extraer_sql($ruta_zip, $validacion['sql_entry']);
     if (is_wp_error($ruta_sql_tmp)) {
-        $msg = 'Restauración falló en el paso de base de datos (extracción SQL) al restaurar "' . $nombre . '": ' . $ruta_sql_tmp->get_error_message() . '. No se modificó la base de datos ni los archivos.';
+        $msg = sprintf(__('Restore failed at database step (SQL extraction) while restoring "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'), $nombre, $sql_tmp->get_error_message(), $rescate['archivo']);
         vitalweb_restore_registrar('rojo', $msg);
         return $ruta_sql_tmp;
     }
@@ -325,7 +325,7 @@ function vitalweb_restaurar_backup($archivo) {
     $sql_res = vitalweb_restore_ejecutar_sql($ruta_sql_tmp);
     @unlink($ruta_sql_tmp);
     if (is_wp_error($sql_res)) {
-        $msg = 'Restauración falló en el paso de base de datos al ejecutar el SQL de "' . $nombre . '": ' . $sql_res->get_error_message() . '. La base de datos puede haber quedado parcialmente restaurada; los archivos NO se tocaron. Usa la copia de rescate: ' . $rescate_nombre . '.';
+        $msg = sprintf(__('Restore failed at database step while executing SQL from "%1$s": %2$s. Rescue backup: %3$s.', 'vital-web'), $nombre, $sql_res->get_error_message(), $rescate['archivo']);
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_db', $msg);
     }
@@ -333,7 +333,7 @@ function vitalweb_restaurar_backup($archivo) {
     // d) restaurar archivos
     $arch_res = vitalweb_restore_extraer_wpcontent($ruta_zip);
     if (is_wp_error($arch_res)) {
-        $msg = 'Restauraci?n fall? en el paso de archivos (wp-content) al restaurar "' . $nombre . '": ' . $arch_res->get_error_message() . '. La base de datos YA fue restaurada desde la copia; los archivos pueden estar incompletos. Usa la copia de rescate: ' . $rescate_nombre . '.';
+        $msg = sprintf(__('Restore failed at files step (wp-content) while restoring "%1$s": %2$s. The database may have been restored. Rescue backup: %3$s.', 'vital-web'), $nombre, $files->get_error_message(), $rescate['archivo']);
         vitalweb_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_files', $msg);
     }
@@ -353,7 +353,7 @@ function vitalweb_restaurar_backup($archivo) {
 
     $duracion = round(microtime(true) - $inicio, 2);
     $estado = ($fallidos > 0) ? 'amarillo' : 'verde';
-    $msg = 'Restauraci?n finalizada desde "' . $nombre . '". Base de datos: OK (' . (int) $sql_res . ' sentencias). Archivos: ' . $copiados . ' de ' . $total_arch . ' copiados, ' . $fallidos . ' fallaron.' . $detalle_fallos . ' Copia de rescate previa: ' . $rescate_nombre . '. Duraci?n: ' . $duracion . ' s.';
+    $msg = sprintf(__('Restore finished from "%1$s". Database: OK (%2$d statements). Files restored: %3$d of %4$d copied, %5$d failed.', 'vital-web'), $nombre, (int) $sql_res, (int) $files['copiados'], (int) $files['total'], (int) $files['fallidos']);
     vitalweb_restore_registrar('amarillo', 'Copia de rescate creada antes de restaurar "' . $nombre . '": ' . $rescate_nombre . ' (registro restaurado tras importar BD).');
     vitalweb_restore_registrar($estado, $msg);
 
@@ -372,7 +372,7 @@ function vitalweb_restaurar_backup($archivo) {
 
 function vitalweb_backup_accion_restaurar() {
     if (!current_user_can('manage_options')) {
-        wp_die('No tienes permisos.');
+        wp_die(esc_html__('You do not have permission.', 'vital-web'));
     }
     $nombre = isset($_POST['archivo']) ? sanitize_file_name(wp_unslash($_POST['archivo'])) : '';
     check_admin_referer('vitalweb_backup_restaurar_' . $nombre);

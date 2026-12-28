@@ -115,8 +115,8 @@ function vital_web_comprobar_wordpress() {
     if (!function_exists('get_core_updates')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el núcleo de WordPress porque no está disponible la consulta de actualizaciones.',
-            'Revise manualmente Escritorio → Actualizaciones para ver si hay una versión nueva de WordPress y aplíquela con una copia completa hecha antes.'
+            __('Could not check the WordPress core because update information is not available.', 'vital-web'),
+            __('Check Dashboard -> Updates manually to see if a new WordPress version is available and apply it after making a full backup.', 'vital-web')
         );
     }
 
@@ -138,8 +138,8 @@ function vital_web_comprobar_wordpress() {
     if (null === $pendiente) {
         return vital_web_resultado(
             'verde',
-            sprintf('WordPress está en la versión %s y no tiene actualizaciones pendientes.', $version_actual),
-            'Mantenga activas las actualizaciones automáticas del núcleo y revise esta fila con cada ejecución de la bitácora.'
+            sprintf(__('WordPress is on version %s and has no pending updates.', 'vital-web'), $version_actual),
+            __('Keep automatic core updates enabled and review this row on each log run.', 'vital-web')
         );
     }
 
@@ -152,28 +152,28 @@ function vital_web_comprobar_wordpress() {
     $es_mayor = ($nueva[0] !== $actual[0] || $nueva[1] !== $actual[1]);
 
     $que_pasa = sprintf(
-        'WordPress %s tiene pendiente %s (%s), vista por primera vez hace %d %s.',
+        __('WordPress %1$s has a pending update to %2$s (%3$s), first seen %4$d %5$s ago.', 'vital-web'),
         $version_actual,
         $version_nueva,
-        $es_mayor ? 'versión mayor' : 'mantenimiento',
+        $es_mayor ? __('major version', 'vital-web') : __('maintenance release', 'vital-web'),
         $dias,
-        1 === $dias ? 'día' : 'días'
+        _n('day', 'days', $dias, 'vital-web')
     );
 
     if ($es_mayor || $dias > 30) {
-        $motivo = $es_mayor ? 'cambia la versión mayor' : 'lleva más de 30 días vista sin aplicarse';
-        $que_pasa .= ' ' . ucfirst($motivo) . '.';
+        $motivo = $es_mayor ? __('it is a major version change', 'vital-web') : __('it has been pending for more than 30 days', 'vital-web');
+        $que_pasa .= ' ' . sprintf(__('Reason: %s.', 'vital-web'), $motivo);
         return vital_web_resultado(
             'rojo',
             $que_pasa,
-            'Haga una copia completa de archivos y base de datos, revise la compatibilidad de plugins y temas con ' . $version_nueva . ' y actualice el núcleo; si hay dudas, pruebe primero en una copia del sitio y compruebe la web al terminar.'
+            sprintf(__('Make a full backup of files and database, check plugin and theme compatibility with %s, then update core; if unsure, test on a staging copy first and verify the site afterwards.', 'vital-web'), $version_nueva)
         );
     }
 
     return vital_web_resultado(
         'amarillo',
         $que_pasa,
-        'Haga una copia completa y actualice el núcleo desde Escritorio → Actualizaciones; compruebe después que la web y los formularios siguen funcionando.'
+        __('Make a full backup and update core from Dashboard -> Updates; then verify the site and forms still work.', 'vital-web')
     );
 }
 
@@ -184,8 +184,8 @@ function vital_web_comprobar_plugins_temas() {
     if (!function_exists('get_plugin_updates') || !function_exists('get_theme_updates')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el estado de plugins y temas porque no están disponibles las consultas de actualizaciones.',
-            'Revise manualmente Escritorio → Actualizaciones para ver los plugins y temas pendientes, haga una copia antes de actualizarlos y compruebe la web tras cada actualización.'
+            __('Could not check plugin and theme status because update information is not available.', 'vital-web'),
+            __('Check Dashboard -> Updates manually for pending plugins and themes, make a backup before updating, and verify the site after each update.', 'vital-web')
         );
     }
 
@@ -227,8 +227,8 @@ function vital_web_comprobar_plugins_temas() {
     if (0 === $total) {
         return vital_web_resultado(
             'verde',
-            'No hay actualizaciones pendientes de plugins ni de temas.',
-            'Mantenga activas las actualizaciones automáticas y revise el registro de cambios antes de aplicar las que no sean automáticas.'
+            __('There are no pending plugin or theme updates.', 'vital-web'),
+            __('Keep automatic updates enabled and review changelogs before applying non-automatic updates.', 'vital-web')
         );
     }
 
@@ -243,27 +243,26 @@ function vital_web_comprobar_plugins_temas() {
     }
 
     $que_pasa = sprintf(
-        '%d %s pendientes (%s), la primera vista hace %d %s%s.',
-        $total,
-        1 === $total ? 'actualización' : 'actualizaciones',
-        $mas_antigua,
-        $dias_max,
-        1 === $dias_max ? 'día' : 'días',
-        0 === $dias_max ? ' (recién detectada)' : ''
-    );
+            _n('%1$d pending update (%2$s), first seen %3$d %4$s ago%5$s.', '%1$d pending updates (%2$s), first seen %3$d %4$s ago%5$s.', $total, 'vital-web'),
+            $total,
+            $mas_antigua,
+            $dias_max,
+            _n('day', 'days', $dias_max, 'vital-web'),
+            0 === $dias_max ? __(' (just detected)', 'vital-web') : ''
+        );
 
     if ($total >= 4 || $dias_max > 60) {
         return vital_web_resultado(
             'rojo',
             $que_pasa,
-            'Revise qué cambia cada actualización, haga una copia completa y actualice plugins y temas de uno en uno comprobando la web tras cada uno; priorice los que llevan más tiempo pendientes.'
+            __('Review each changelog, make a full backup, and update plugins/themes one by one verifying the site after each; prioritize the ones pending the longest.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'amarillo',
         $que_pasa,
-        'Revise el registro de cambios de cada pendiente, haga una copia completa y aplíquela desde Escritorio → Actualizaciones comprobando la web al terminar.'
+        __('Review each pending changelog, make a full backup, and apply updates from Dashboard -> Updates, verifying the site when done.', 'vital-web')
     );
 }
 
@@ -282,8 +281,8 @@ function vital_web_comprobar_plugins_abandonados() {
     if (!function_exists('plugins_api')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo consultar el directorio de plugins porque PHP no permite usar plugins_api.',
-            'Revise manualmente en Plugins → Añadir nuevo o en wordpress.org la fecha de «Última actualización» y el valor «Probado hasta» de cada plugin activo y sustituya los que estén sin mantenimiento.'
+            __('Could not query the plugin directory because PHP does not allow plugins_api.', 'vital-web'),
+            __('Manually check in Plugins -> Add New or on wordpress.org the last-updated date and "Tested up to" value for each active plugin, and replace those without maintenance.', 'vital-web')
         );
     }
     if (!function_exists('get_plugins')) {
@@ -312,8 +311,8 @@ function vital_web_comprobar_plugins_abandonados() {
     if (empty($slugs)) {
         $resultado = vital_web_resultado(
             'verde',
-            'No hay plugins activos que puedan estar abandonados.',
-            'Si instala plugins nuevos, compruebe antes su fecha de última publicación y compatibilidad con la versión de WordPress y siga manteniendo una copia periódica.'
+            __('There are no active plugins that may be abandoned.', 'vital-web'),
+            __('If you install new plugins, check their last published date and compatibility with your WordPress version first, and keep regular backups.', 'vital-web')
         );
         update_option($clave_cache, array('dia' => $hoy, 'senales' => array(), 'resultado' => $resultado), false);
         return $resultado;
@@ -337,7 +336,7 @@ function vital_web_comprobar_plugins_abandonados() {
 
         $ultima = isset($info->last_updated) ? strtotime((string) $info->last_updated) : false;
         if (false !== $ultima && (time() - $ultima) > 2 * 365 * DAY_IN_SECONDS) {
-            $sin_publicacion[] = $slug . ' (última publicación ' . vital_web_fecha_legible($ultima) . ')';
+            $sin_publicacion[] = $slug . ' (' . sprintf(__('last published %s', 'vital-web'), vital_web_fecha_legible($ultima)) . ')';
         }
 
         $tested = isset($info->tested) ? (string) $info->tested : '';
@@ -354,28 +353,28 @@ function vital_web_comprobar_plugins_abandonados() {
     if (0 === $consultados) {
         $resultado = vital_web_resultado(
             'no comprobable',
-            sprintf('No se pudo consultar el directorio de WordPress para los %d plugins activos.', count($slugs)),
-            'Compruebe la conexión con wordpress.org y que PHP permite peticiones de red; mientras tanto revise manualmente «Última actualización» y «Probado hasta» en la ficha de cada plugin activo.'
+            sprintf(__('Could not query the WordPress directory for the %d active plugins.', 'vital-web'), count($slugs)),
+            __('Check the connection to wordpress.org and that PHP allows network requests; in the meantime manually review each active plugin.', 'vital-web')
         );
     } elseif (empty($sin_publicacion) && empty($wp_atrasado)) {
         $resultado = vital_web_resultado(
             'verde',
-            sprintf('De los %d plugins activos consultados, ninguno lleva más de dos años sin publicar ni está dos versiones mayores de WordPress por detrás.', $consultados),
-            'Siga revisando las actualizaciones de los plugins y sustituya cualquier plugin cuyo autor deje de mantenerlo.'
+            sprintf(__('Of the %d active plugins checked, none has gone more than two years without an update or is two major WordPress versions behind.', 'vital-web'), $consultados),
+            __('Keep reviewing plugin updates and replace any plugin whose author stops maintaining it.', 'vital-web')
         );
     } else {
         $partes = array();
         if (!empty($sin_publicacion)) {
-            $partes[] = 'sin publicación desde hace más de dos años: ' . implode(', ', $sin_publicacion);
+            $partes[] = __('no publication for more than two years: ', 'vital-web') . implode(', ', $sin_publicacion);
         }
         if (!empty($wp_atrasado)) {
-            $partes[] = 'dos o más versiones mayores de WordPress por detrás: ' . implode(', ', $wp_atrasado);
+            $partes[] = __('two or more major WordPress versions behind: ', 'vital-web') . implode(', ', $wp_atrasado);
         }
 
         $resultado = vital_web_resultado(
             'rojo',
-            'Señales de abandono detectadas entre los ' . $consultados . ' plugins activos: ' . implode('; ', $partes) . '.',
-            'Para cada plugin marcado, busque un alternativo mantenido o desactívelo y elimínelo tras hacer copia; confirme primero que no sea imprescindible y pruebe la web después del cambio.'
+            sprintf(__('Abandonment signals detected among %1$d active plugins: %2$s.', 'vital-web'), $consultados, implode('; ', $partes)),
+            __('For each flagged plugin, find a maintained alternative or deactivate and remove it after making a backup; confirm it is not essential first and test the site after the change.', 'vital-web')
         );
     }
 
@@ -388,8 +387,8 @@ function vital_web_comprobar_errores_php() {
     if (!function_exists('fopen') || !function_exists('fseek') || !function_exists('fread') || !function_exists('fclose') || !function_exists('filesize')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el registro de errores de PHP porque están desactivadas las funciones de lectura de archivos.',
-            'Active en el hosting fopen, fseek, fread, filesize y fclose, o revise manualmente el registro de errores de PHP desde el panel del servidor.'
+            __('Could not check the PHP error log because file-reading functions are disabled.', 'vital-web'),
+            __('Enable fopen, fseek, fread, filesize, and fclose on the hosting, or manually review the PHP error log from the server panel.', 'vital-web')
         );
     }
 
@@ -401,8 +400,8 @@ function vital_web_comprobar_errores_php() {
     if ('' === $archivo || !file_exists($archivo) || !is_file($archivo) || !is_readable($archivo)) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el registro de errores de PHP: el registro está apagado, no existe o no se puede leer.',
-            'Active el registro de errores de PHP en el panel del hosting mediante la directiva error_log y compruebe que el archivo sea legible para que la próxima revisión cuente solo los errores nuevos.'
+            __('Could not check the PHP error log: logging is off, the file does not exist, or it is not readable.', 'vital-web'),
+            __('Enable PHP error logging in the hosting panel using the error_log directive and make sure the file is readable so the next check only counts new errors.', 'vital-web')
         );
     }
 
@@ -410,8 +409,8 @@ function vital_web_comprobar_errores_php() {
     if (false === $tamano_actual) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el registro de errores de PHP porque no se pudo obtener su tamaño.',
-            'Compruebe los permisos del archivo de registro en el hosting y vuelva a ejecutar la revisión cuando sea legible.'
+            __('Could not check the PHP error log because its size could not be determined.', 'vital-web'),
+            __('Check the log file permissions on the hosting and run the check again when it is readable.', 'vital-web')
         );
     }
     $tamano_actual = (int) $tamano_actual;
@@ -422,7 +421,7 @@ function vital_web_comprobar_errores_php() {
         return vital_web_resultado(
             'verde',
             'Primera lectura del registro de errores de PHP: se toma el tamaño actual como referencia, sin líneas nuevas desde una ejecución anterior.',
-            'Mantenga activo el registro de errores del hosting para que las próximas revisiones cuenten únicamente las líneas añadidas desde entonces.'
+            __('Keep the hosting error log enabled so future checks only count lines added since then.', 'vital-web')
         );
     }
 
@@ -437,8 +436,8 @@ function vital_web_comprobar_errores_php() {
         if (!$gestor) {
             return vital_web_resultado(
                 'no comprobable',
-                'No se pudo comprobar el registro de errores de PHP porque no se pudo abrir el archivo para leerlo.',
-                'Revise los permisos del archivo de registro en el hosting y vuelva a ejecutar la revisión cuando pueda leerse.'
+                __('Could not check the PHP error log because the file could not be opened for reading.', 'vital-web'),
+                __('Review the log file permissions on the hosting and run the check again when it can be read.', 'vital-web')
             );
         }
         @fseek($gestor, $offset);
@@ -447,8 +446,8 @@ function vital_web_comprobar_errores_php() {
         if (!is_string($leido)) {
             return vital_web_resultado(
                 'no comprobable',
-                'No se pudo comprobar el registro de errores de PHP porque falló la lectura del archivo.',
-                'Revise el espacio y los permisos del disco en el hosting y vuelva a ejecutar la revisión.'
+                __('Could not check the PHP error log because reading the file failed.', 'vital-web'),
+                __('Review disk space and permissions on the hosting and run the check again.', 'vital-web')
             );
         }
         $nuevo = $leido;
@@ -466,7 +465,7 @@ function vital_web_comprobar_errores_php() {
         return vital_web_resultado(
             'rojo',
             sprintf('El registro de PHP añadió %d %s desde la última revisión, con al menos un error Fatal.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
-            'Abra el registro de errores de PHP del hosting, localice el «Fatal error» más reciente, corrija o desactive el plugin, tema o archivo que lo provoca y recargue la web para comprobar que no se repite.'
+            __('Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur.', 'vital-web')
         );
     }
 
@@ -474,7 +473,7 @@ function vital_web_comprobar_errores_php() {
         return vital_web_resultado(
             'rojo',
             sprintf('El registro de PHP añadió %d líneas nuevas desde la última revisión, por encima de 20 y sin errores Fatales.', $lineas),
-            'Revise los avisos nuevos en el registro del hosting, identifique el plugin o tema que los genera y corríjalo o desactívelo antes de que sature el disco.'
+            __('Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk.', 'vital-web')
         );
     }
 
@@ -482,14 +481,14 @@ function vital_web_comprobar_errores_php() {
         return vital_web_resultado(
             'amarillo',
             sprintf('El registro de PHP añadió %d %s desde la última revisión, sin errores Fatales.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
-            'Revise esos avisos en el registro de errores del hosting y corrija la causa antes de que se acumulen; no hace falta activar WP_DEBUG.'
+            __('Review those warnings in the hosting error log and fix the cause before they accumulate; you do not need to enable WP_DEBUG.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'verde',
         'El registro de errores de PHP no añadió líneas nuevas desde la última revisión.',
-        'Mantenga activo el registro de errores en el hosting y consúltelo si la web empieza a fallar.'
+        __('Keep the hosting error log enabled and check it if the site starts failing.', 'vital-web')
     );
 }
 
@@ -497,8 +496,8 @@ function vital_web_comprobar_certificado_ssl() {
     if (!function_exists('stream_socket_client') || !function_exists('stream_context_create') || !function_exists('stream_context_get_params') || !function_exists('openssl_x509_parse')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el certificado SSL porque PHP tiene desactivadas las funciones de red o de OpenSSL.',
-            'Active stream_socket_client, stream_context_get_params y openssl_x509_parse en el hosting, o compruebe manualmente la fecha de caducidad del certificado en el panel del hosting y programe su renovación.'
+            __('Could not check the SSL certificate because PHP network or OpenSSL functions are disabled.', 'vital-web'),
+            __('Enable stream_socket_client, stream_context_get_params, and openssl_x509_parse on the hosting, or manually check the certificate expiration date in the hosting panel and schedule its renewal.', 'vital-web')
         );
     }
 
@@ -509,7 +508,7 @@ function vital_web_comprobar_certificado_ssl() {
     if ('' === $dominio) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo determinar el dominio del sitio para comprobar su certificado SSL.',
+            __('Could not determine the site domain to check its SSL certificate.', 'vital-web'),
             'Confirme que la opción «Dirección del sitio» en Ajustes → Generales contiene la URL pública correcta y vuelva a ejecutar la revisión.'
         );
     }
@@ -531,8 +530,8 @@ function vital_web_comprobar_certificado_ssl() {
     if (!$socket) {
         return vital_web_resultado(
             'rojo',
-            'No se pudo abrir una conexión TLS con ' . $dominio . ' para leer el certificado SSL.',
-            'Compruebe en el hosting que el certificado SSL está instalado y vigente, que el puerto 443 está abierto y que PHP permite conexiones salientes; reinstale o renueve el certificado si está caducado.'
+            sprintf(__('Could not open a TLS connection to %s to read the SSL certificate.', 'vital-web'), $dominio),
+            __('Check on the hosting that the SSL certificate is installed and valid, port 443 is open, and PHP allows outbound connections; reinstall or renew the certificate if it has expired.', 'vital-web')
         );
     }
 
@@ -544,8 +543,8 @@ function vital_web_comprobar_certificado_ssl() {
     if (!is_array($datos) || empty($datos['validTo_time_t'])) {
         return vital_web_resultado(
             'rojo',
-            'Se abrió la conexión TLS con ' . $dominio . ', pero no se pudo leer la fecha de caducidad del certificado.',
-            'Compruebe en el panel del hosting que el certificado instalado es válido y complete su instalación o renovación; verifique después que la web carga por HTTPS sin avisos.'
+            sprintf(__('A TLS connection to %s was opened, but the certificate expiration date could not be read.', 'vital-web'), $dominio),
+            __('Check in the hosting panel that the installed certificate is valid and complete its installation or renewal; then verify the site loads over HTTPS without warnings.', 'vital-web')
         );
     }
 
@@ -555,18 +554,18 @@ function vital_web_comprobar_certificado_ssl() {
     $fecha = vital_web_fecha_legible($fin);
 
     if ($dias < 0) {
-        $que_pasa = sprintf('El certificado SSL de %s caducó el %s (hace %d %s).', $dominio, $fecha, abs($dias), 1 === abs($dias) ? 'día' : 'días');
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expired on %2$s (%3$d %4$s ago).', 'vital-web'), $dominio, $fecha, abs($dias), _n('day', 'days', abs($dias), 'vital-web'));
     } elseif (0 === $dias) {
-        $que_pasa = sprintf('El certificado SSL de %s caduca hoy, el %s.', $dominio, $fecha);
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expires today, %2$s.', 'vital-web'), $dominio, $fecha);
     } else {
-        $que_pasa = sprintf('El certificado SSL de %s caduca el %s (en %d %s).', $dominio, $fecha, $dias, 1 === $dias ? 'día' : 'días');
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expires on %2$s (in %3$d %4$s).', 'vital-web'), $dominio, $fecha, $dias, _n('day', 'days', $dias, 'vital-web'));
     }
 
     if ($dias < 7) {
         return vital_web_resultado(
             'rojo',
             $que_pasa,
-            'Renueve e instale el certificado SSL hoy desde el panel del hosting o con Let\'s Encrypt y confirme que la web carga por HTTPS sin avisos de seguridad.'
+            __('Renew and install the SSL certificate today from the hosting panel or with Let\'s Encrypt and confirm the site loads over HTTPS without security warnings.', 'vital-web')
         );
     }
 
@@ -574,14 +573,14 @@ function vital_web_comprobar_certificado_ssl() {
         return vital_web_resultado(
             'amarillo',
             $que_pasa,
-            'Programe la renovación del certificado esta semana, instale el nuevo antes del ' . $fecha . ' y compruebe que se aplica sin avisos en el navegador.'
+            sprintf(__('Schedule certificate renewal this week, install the new one before %s, and verify it applies without browser warnings.', 'vital-web'), $fecha)
         );
     }
 
     return vital_web_resultado(
         'verde',
         $que_pasa,
-        'Deje activada la renovación automática del certificado y vigile esta fila para detectar renovaciones fallidas antes de los últimos 21 días.'
+        __('Keep automatic certificate renewal enabled and watch this row to catch failed renewals before the final 21 days.', 'vital-web')
     );
 }
 
@@ -653,11 +652,11 @@ function vital_web_comprobar_ultima_copia() {
     }
 
     $carpetas = array(
-        WP_CONTENT_DIR . '/backups'       => 'carpeta de copias',
+        WP_CONTENT_DIR . '/backups'       => __('backup folder', 'vital-web'),
         WP_CONTENT_DIR . '/updraft'       => 'UpdraftPlus',
         WP_CONTENT_DIR . '/backwpup'      => 'BackWPup',
         WP_CONTENT_DIR . '/aiowpm-backups' => 'All-in-One WP Migration',
-        ABSPATH . 'backups'               => 'carpeta de copias',
+        ABSPATH . 'backups'               => __('backup folder', 'vital-web'),
     );
 
     if (function_exists('scandir') && function_exists('filemtime')) {
@@ -689,8 +688,8 @@ function vital_web_comprobar_ultima_copia() {
     if (empty($hallazgos)) {
         return vital_web_resultado(
             'amarillo',
-            'La fecha de la última copia no se pudo comprobar: no se encontraron registros legibles en los plugins de copia conocidos ni en las carpetas habituales.',
-            'Confirme manualmente en el plugin de copias o en el panel del hosting cuándo se hizo la última copia, programe copias automáticas diarias guardadas fuera del servidor y anote la fecha para futuras revisiones.'
+            __('The last backup date could not be checked: no readable records were found in known backup plugins or common server folders.', 'vital-web'),
+            __('Manually confirm in the backup plugin or hosting panel when the last backup was made, schedule daily automatic backups stored outside the server, and note the date for future checks.', 'vital-web')
         );
     }
 
@@ -704,20 +703,20 @@ function vital_web_comprobar_ultima_copia() {
     }
 
     $dias = vital_web_dias_desde($ultima);
-    $que_pasa = sprintf('Última copia detectable el %s (hace %d %s), según %s.', vital_web_fecha_legible($ultima), $dias, 1 === $dias ? 'día' : 'días', $origen);
+    $que_pasa = sprintf(__('Last detectable backup on %1$s (%2$d %3$s ago), according to %4$s.', 'vital-web'), vital_web_fecha_legible($ultima), $dias, _n('day', 'days', $dias, 'vital-web'), $origen);
 
     if ($dias > 7) {
         return vital_web_resultado(
             'rojo',
             $que_pasa,
-            'Haga una copia completa ahora mismo de archivos y base de datos y guárdela fuera del servidor; después revise por qué la copia automática no se ha ejecutado en más de una semana.'
+            __('Make a full backup of files and database now and store it outside the server; then check why the automatic backup has not run for more than a week.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'verde',
         $que_pasa,
-        'Mantenga las copias automáticas activas y compruebe periódicamente que los archivos se guarden fuera del servidor y se puedan restaurar.'
+        __('Keep automatic backups active and periodically verify that files are stored outside the server and can be restored.', 'vital-web')
     );
 }
 
@@ -726,31 +725,31 @@ function vital_web_comprobar_version_php() {
     if ('' === $version) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo determinar la versión de PHP del servidor.',
-            'Consulte la versión de PHP en el panel del hosting o con el comando php -v y compruebe que sea 8.3 o superior.'
+            __('Could not determine the server PHP version.', 'vital-web'),
+            __('Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher.', 'vital-web')
         );
     }
 
     if (version_compare($version, '8.1', '<')) {
         return vital_web_resultado(
             'rojo',
-            sprintf('El sitio corre sobre PHP %s, por debajo del mínimo recomendado 8.1.', $version),
-            'Pida al hosting cambiar la versión de PHP a 8.2 o superior, haga una copia completa antes y compruebe la web, los plugins y los formularios tras el cambio.'
+            sprintf(__('The site is running PHP %s, below the recommended minimum of 8.1.', 'vital-web'), $version),
+            __('Ask your hosting to switch PHP to 8.2 or higher, make a full backup first, and verify the site, plugins, and forms after the change.', 'vital-web')
         );
     }
 
     if (version_compare($version, '8.3', '<')) {
         return vital_web_resultado(
             'amarillo',
-            sprintf('El sitio corre sobre PHP %s, una versión que conviene actualizar.', $version),
-            'Programe con el hosting el salto a PHP 8.3 o superior, con copia previa y prueba de plugins y temas antes de aplicarlo en producción.'
+            sprintf(__('The site is running PHP %s, a version that should be updated.', 'vital-web'), $version),
+            __('Schedule an upgrade to PHP 8.3 or higher with your hosting, with a prior backup and plugin/theme testing before applying it in production.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'verde',
-        sprintf('El sitio corre sobre PHP %s, una versión actualizada.', $version),
-        'Mantenga PHP al día y vigile los avisos del hosting antes de cada cambio de versión.'
+        sprintf(__('The site is running PHP %s, an up-to-date version.', 'vital-web'), $version),
+        __('Keep PHP up to date and watch hosting notices before each version change.', 'vital-web')
     );
 }
 
@@ -758,8 +757,8 @@ function vital_web_comprobar_espacio_disco() {
     if (!function_exists('disk_free_space') || !function_exists('disk_total_space')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el espacio en disco porque PHP tiene desactivadas disk_free_space o disk_total_space.',
-            'Active disk_free_space y disk_total_space en el hosting o revise el espacio disponible en el panel del hosting y libere espacio si queda poco margen.'
+            __('Could not check disk space because PHP has disk_free_space or disk_total_space disabled.', 'vital-web'),
+            __('Enable disk_free_space and disk_total_space on the hosting, or check available space in the hosting panel and free space if it is low.', 'vital-web')
         );
     }
 
@@ -768,19 +767,19 @@ function vital_web_comprobar_espacio_disco() {
     if (false === $libre || false === $total || (float) $total <= 0) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el espacio en disco porque el servidor no devolvió el tamaño del volumen.',
-            'Revise el espacio disponible en el panel del hosting y confirme que ABSPATH apunta a un volumen legible.'
+            __('Could not check disk space because the server did not return the volume size.', 'vital-web'),
+            __('Check available space in the hosting panel and confirm ABSPATH points to a readable volume.', 'vital-web')
         );
     }
 
     $porcentaje = ((float) $libre / (float) $total) * 100;
-    $que_pasa = sprintf('Quedan %s libres de %s en el disco (%.1f %%).', vital_web_bytes_legibles($libre), vital_web_bytes_legibles($total), $porcentaje);
+    $que_pasa = sprintf(__('%1$s free of %2$s on disk (%3$.1f%%).', 'vital-web'), vital_web_bytes_legibles($libre), vital_web_bytes_legibles($total), $porcentaje);
 
     if ($porcentaje < 10) {
         return vital_web_resultado(
             'rojo',
             $que_pasa . ' Menos del 10 % libre.',
-            'Libere espacio ahora: borre copias antiguas, archivos temporales y cachés o amplíe el plan del hosting antes de que el sitio deje de guardar archivos y bases de datos.'
+            __('Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases.', 'vital-web')
         );
     }
 
@@ -788,14 +787,14 @@ function vital_web_comprobar_espacio_disco() {
         return vital_web_resultado(
             'amarillo',
             $que_pasa . ' Menos del 20 % libre.',
-            'Programe una limpieza de copias y archivos temporales o amplíe el espacio del hosting para no bajar del 10 % libre.'
+            __('Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'verde',
         $que_pasa,
-        'Mantenga el hábito de limpiar copias antiguas y cachés y vigile el espacio antes de subir archivos grandes o hacer nuevas copias.'
+        __('Keep the habit of cleaning old backups and caches and watch space before uploading large files or creating new backups.', 'vital-web')
     );
 }
 
@@ -803,8 +802,8 @@ function vital_web_comprobar_administradores() {
     if (!function_exists('get_users')) {
         return vital_web_resultado(
             'no comprobable',
-            'No se pudo comprobar el número de administradores.',
-            'Revise manualmente Usuarios → Todos los usuarios, filtre por rol Administrador y elimine o rebaje las cuentas que no reconozca.'
+            __('Could not check the number of administrators.', 'vital-web'),
+            __('Manually review Users -> All Users, filter by the Administrator role, and remove or downgrade accounts you do not recognize.', 'vital-web')
         );
     }
 
@@ -817,15 +816,15 @@ function vital_web_comprobar_administradores() {
     if ($total > 2) {
         return vital_web_resultado(
             'amarillo',
-            sprintf('Hay %d cuentas con rol de administrador, más de las dos recomendadas.', $total),
-            'Revise manualmente en Usuarios qué cuentas necesitan de verdad el rol de administrador y pase las demás a editor o elimínelas; WordPress no guarda la fecha de última entrada por defecto, así que confirme su actividad con un registro de accesos.'
+            sprintf(_n('There is %d account with the administrator role, more than the recommended two.', 'There are %d accounts with the administrator role, more than the recommended two.', $total, 'vital-web'), $total),
+            __('Manually review in Users which accounts truly need the administrator role and change the rest to editor or remove them; WordPress does not store last-login date by default, so confirm their activity with an access log.', 'vital-web')
         );
     }
 
     return vital_web_resultado(
         'verde',
-        sprintf('Hay %d %s con rol de administrador, dentro de lo recomendable.', $total, 1 === $total ? 'cuenta' : 'cuentas'),
-        'Revise manualmente de vez en cuando que esas cuentas sigan siendo legítimas y que tengan contraseñas fuertes y verificación en dos pasos; WordPress no guarda la última entrada por defecto.'
+        sprintf(_n('There is %d account with the administrator role, within the recommended limit.', 'There are %d accounts with the administrator role, within the recommended limit.', $total, 'vital-web'), $total),
+        __('Periodically review manually that these accounts are still legitimate and have strong passwords and two-step verification; WordPress does not store last-login date by default.', 'vital-web')
     );
 }
 
@@ -844,15 +843,15 @@ function vital_web_color_estado($estado) {
 
 function vital_web_comprobaciones_ordenadas() {
     return array(
-        'wordpress'          => array('etiqueta' => __('Núcleo de WordPress', 'vital-web'), 'funcion' => 'vital_web_comprobar_wordpress'),
-        'plugins_temas'      => array('etiqueta' => __('Actualizaciones de plugins y temas', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_temas'),
-        'plugins_abandonados' => array('etiqueta' => __('Plugins abandonados', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_abandonados'),
-        'errores_php'        => array('etiqueta' => __('Errores de PHP', 'vital-web'), 'funcion' => 'vital_web_comprobar_errores_php'),
-        'certificado_ssl'    => array('etiqueta' => __('Certificado SSL', 'vital-web'), 'funcion' => 'vital_web_comprobar_certificado_ssl'),
-        'ultima_copia'       => array('etiqueta' => __('Última copia', 'vital-web'), 'funcion' => 'vital_web_comprobar_ultima_copia'),
-        'version_php'        => array('etiqueta' => __('Versión de PHP', 'vital-web'), 'funcion' => 'vital_web_comprobar_version_php'),
-        'espacio_disco'      => array('etiqueta' => __('Espacio en disco', 'vital-web'), 'funcion' => 'vital_web_comprobar_espacio_disco'),
-        'administradores'    => array('etiqueta' => __('Administradores', 'vital-web'), 'funcion' => 'vital_web_comprobar_administradores'),
+        'wordpress'          => array('etiqueta' => __('WordPress core', 'vital-web'), 'funcion' => 'vital_web_comprobar_wordpress'),
+        'plugins_temas'      => array('etiqueta' => __('Plugin and theme updates', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_temas'),
+        'plugins_abandonados' => array('etiqueta' => __('Abandoned plugins', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_abandonados'),
+        'errores_php'        => array('etiqueta' => __('PHP errors', 'vital-web'), 'funcion' => 'vital_web_comprobar_errores_php'),
+        'certificado_ssl'    => array('etiqueta' => __('SSL certificate', 'vital-web'), 'funcion' => 'vital_web_comprobar_certificado_ssl'),
+        'ultima_copia'       => array('etiqueta' => __('Last backup', 'vital-web'), 'funcion' => 'vital_web_comprobar_ultima_copia'),
+        'version_php'        => array('etiqueta' => __('PHP version', 'vital-web'), 'funcion' => 'vital_web_comprobar_version_php'),
+        'espacio_disco'      => array('etiqueta' => __('Disk space', 'vital-web'), 'funcion' => 'vital_web_comprobar_espacio_disco'),
+        'administradores'    => array('etiqueta' => __('Administrators', 'vital-web'), 'funcion' => 'vital_web_comprobar_administradores'),
     );
 }
 

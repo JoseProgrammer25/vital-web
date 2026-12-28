@@ -20,9 +20,9 @@ function vital_web_ejecutar_comprobaciones() {
     $ejecutado_en = current_time('mysql');
 
     $elementos = array(
-        'core'    => __('N�cleo de WordPress', 'vital-web'),
+        'core'    => __('WordPress core', 'vital-web'),
         'plugins' => __('Plugins', 'vital-web'),
-        'themes'  => __('Temas', 'vital-web'),
+        'themes'  => __('Themes', 'vital-web'),
     );
 
     foreach ($elementos as $clave => $etiqueta) {
@@ -32,7 +32,7 @@ function vital_web_ejecutar_comprobaciones() {
             $estado = 'aviso';
             $mensaje = sprintf(
                 /* translators: 1: element name, 2: number of pending updates */
-                _n('%1$s: %2$d actualizaci�n pendiente.', '%1$s: %2$d actualizaciones pendientes.', $pendientes, 'vital-web'),
+                _n('%1$s: %2$d pending update.', '%1$s: %2$d pending updates.', $pendientes, 'vital-web'),
                 $etiqueta,
                 $pendientes
             );
@@ -40,7 +40,7 @@ function vital_web_ejecutar_comprobaciones() {
             $estado = 'ok';
             $mensaje = sprintf(
                 /* translators: %s: element name */
-                __('%s: sin actualizaciones pendientes.', 'vital-web'),
+                __('%s: no pending updates.', 'vital-web'),
                 $etiqueta
             );
         }

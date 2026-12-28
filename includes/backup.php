@@ -60,7 +60,7 @@ function vitalweb_backup_directorio() {
         $dir = $dentro;
         $ubicacion = 'uploads';
         if (!vitalweb_backup_asegurar_directorio($dir)) {
-            return new WP_Error('vw_backup_dir', 'No se pudo crear la carpeta de copias.');
+            return new WP_Error('vw_backup_dir', __('The backups folder could not be created.', 'vital-web'));
         }
     }
 
@@ -122,7 +122,7 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
 
     $fh = @fopen($ruta_sql, 'wb');
     if (!$fh) {
-        return new WP_Error('vw_dump_open', 'No se pudo crear el archivo SQL de la copia.');
+        return new WP_Error('vw_dump_open', __('The SQL backup file could not be created.', 'vital-web'));
     }
 
     $cabecera = "-- Vital Web backup\n-- Fecha: " . gmdate('Y-m-d H:i:s') . " UTC\n-- Sitio: " . home_url('/') . "\n\n";
@@ -133,7 +133,7 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
     if (!is_array($tablas)) {
         fclose($fh);
         @unlink($ruta_sql);
-        return new WP_Error('vw_dump_tables', 'No se pudieron leer las tablas de la base de datos.');
+        return new WP_Error('vw_dump_tables', __('Database tables could not be read.', 'vital-web'));
     }
 
     foreach ($tablas as $tabla) {
@@ -145,7 +145,7 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
         if (!is_array($crear) || !isset($crear[1])) {
             fclose($fh);
             @unlink($ruta_sql);
-            return new WP_Error('vw_dump_create', 'No se pudo leer la estructura de la tabla ' . $tabla . '.');
+            return new WP_Error('vw_dump_create', sprintf(__('Table structure could not be read: %s.', 'vital-web'), $tabla));
         }
 
         fwrite($fh, "\n-- --------------------------------------------------------\n");
@@ -270,13 +270,13 @@ function vitalweb_backup_zip_agregar_directorio($zip, $ruta_real, $prefijo, $exc
 
 function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     if (!class_exists('ZipArchive')) {
-        return new WP_Error('vw_zip_missing', 'La extensión ZipArchive no está disponible en este servidor.');
+        return new WP_Error('vw_zip_missing', __('The ZipArchive extension is not available on this server.', 'vital-web'));
     }
 
     $zip = new ZipArchive();
     $abierto = $zip->open($ruta_zip, ZipArchive::CREATE | ZipArchive::OVERWRITE);
     if (true !== $abierto) {
-        return new WP_Error('vw_zip_open', 'No se pudo crear el archivo ZIP de la copia.');
+        return new WP_Error('vw_zip_open', __('The backup ZIP file could not be created.', 'vital-web'));
     }
 
     $nombre_sql = basename($ruta_sql);
@@ -304,7 +304,7 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
 
     $zip->close();
     if (!file_exists($ruta_zip)) {
-        return new WP_Error('vw_zip_missing_file', 'El archivo ZIP no se generó correctamente.');
+        return new WP_Error('vw_zip_missing_file', __('The ZIP file was not generated correctly.', 'vital-web'));
     }
     return true;
 }
@@ -375,13 +375,13 @@ function vitalweb_ejecutar_backup() {
 
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
-        $msg = 'La copia no se pudo crear: ' . $dir_info->get_error_message();
+        $msg = sprintf(__('The backup could not be created: %s', 'vital-web'), $dir_info->get_error_message());
         vitalweb_backup_registrar_bitacora('rojo', $msg);
         return $dir_info;
     }
 
     if (!class_exists('ZipArchive')) {
-        $msg = 'La copia no se pudo crear: la extensión ZipArchive no está disponible en este servidor.';
+        $msg = __('The backup could not be created: the ZipArchive extension is not available on this server.', 'vital-web');
         vitalweb_backup_registrar_bitacora('rojo', $msg);
         return new WP_Error('vw_zip_missing', $msg);
     }
@@ -393,7 +393,7 @@ function vitalweb_ejecutar_backup() {
     $dump = vitalweb_backup_dump_base_datos($ruta_sql);
     if (is_wp_error($dump)) {
         @unlink($ruta_sql);
-        $msg = 'La copia no se pudo crear: ' . $dump->get_error_message();
+        $msg = sprintf(__('The backup could not be created: %s', 'vital-web'), $dump->get_error_message());
         vitalweb_backup_registrar_bitacora('rojo', $msg);
         return $dump;
     }
@@ -403,7 +403,7 @@ function vitalweb_ejecutar_backup() {
 
     if (is_wp_error($zip)) {
         @unlink($ruta_zip);
-        $msg = 'La copia no se pudo crear: ' . $zip->get_error_message();
+        $msg = sprintf(__('The backup could not be created: %s', 'vital-web'), $zip->get_error_message());
         vitalweb_backup_registrar_bitacora('rojo', $msg);
         return $zip;
     }
@@ -420,11 +420,11 @@ function vitalweb_ejecutar_backup() {
     $tamano_wpcontent = vitalweb_backup_dir_tamano(WP_CONTENT_DIR, $limite_aviso + 1);
     if ($tamano_wpcontent > $limite_aviso) {
         $aviso_tamano = ' Aviso: wp-content supera 2 GB (' . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . '); la copia puede tardar o fallar en hostings limitados.';
-        vitalweb_backup_registrar_bitacora('amarillo', 'Aviso de tamaño: wp-content supera 2 GB (' . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . ').');
+        vitalweb_backup_registrar_bitacora('amarillo', sprintf(__('Size warning: wp-content exceeds 2 GB (%s). The backup may be slow or fail on this server. Attempting anyway.', 'vital-web'), (function_exists('size_format') ? size_format($tamano_bytes, 2) : $tamano_bytes . ' B')) . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . ').');
     }
 
     $msg = sprintf(
-        'Copia creada correctamente (%s, %s segundos, guardada %s). Archivo: %s.%s',
+        __('Backup created successfully (%1$s, %2$s seconds, stored %3$s). File: %4$s.%5$s', 'vital-web'),
         $tamano_legible,
         $duracion,
         $ubicacion,
@@ -543,7 +543,7 @@ function vitalweb_backup_sanitizar_ajustes($input) {
 
 function vitalweb_backup_accion_guardar_ajustes() {
     if (!current_user_can('manage_options')) {
-        wp_die('No tienes permisos.');
+        wp_die(esc_html__('You do not have permission.', 'vital-web'));
     }
     check_admin_referer('vitalweb_backup_ajustes', 'vitalweb_backup_nonce');
 
@@ -560,7 +560,7 @@ add_action('admin_post_vitalweb_backup_guardar', 'vitalweb_backup_accion_guardar
 
 function vitalweb_backup_accion_crear() {
     if (!current_user_can('manage_options')) {
-        wp_die('No tienes permisos.');
+        wp_die(esc_html__('You do not have permission.', 'vital-web'));
     }
     check_admin_referer('vitalweb_backup_crear', 'vitalweb_backup_crear_nonce');
 
@@ -581,7 +581,7 @@ add_action('admin_post_vitalweb_backup_crear', 'vitalweb_backup_accion_crear');
 
 function vitalweb_backup_accion_descargar() {
     if (!current_user_can('manage_options')) {
-        wp_die('No tienes permisos.');
+        wp_die(esc_html__('You do not have permission.', 'vital-web'));
     }
     $nombre = isset($_GET['archivo']) ? sanitize_file_name(wp_unslash($_GET['archivo'])) : '';
     check_admin_referer('vitalweb_backup_descargar_' . $nombre);
@@ -591,7 +591,7 @@ function vitalweb_backup_accion_descargar() {
     }
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
-        wp_die('No se pudo acceder a la carpeta de copias.');
+        wp_die(esc_html__('The backups folder could not be accessed.', 'vital-web'));
     }
     $ruta = trailingslashit($dir_info['path']) . $nombre;
     $real_dir = realpath($dir_info['path']);
@@ -613,7 +613,7 @@ add_action('admin_post_vitalweb_backup_descargar', 'vitalweb_backup_accion_desca
 
 function vitalweb_backup_accion_borrar() {
     if (!current_user_can('manage_options')) {
-        wp_die('No tienes permisos.');
+        wp_die(esc_html__('You do not have permission.', 'vital-web'));
     }
     $nombre = isset($_GET['archivo']) ? sanitize_file_name(wp_unslash($_GET['archivo'])) : '';
     check_admin_referer('vitalweb_backup_borrar_' . $nombre);
@@ -623,14 +623,14 @@ function vitalweb_backup_accion_borrar() {
     }
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
-        wp_die('No se pudo acceder a la carpeta de copias.');
+        wp_die(esc_html__('The backups folder could not be accessed.', 'vital-web'));
     }
     $ruta = trailingslashit($dir_info['path']) . $nombre;
     $real_dir = realpath($dir_info['path']);
     $real_file = realpath($ruta);
     if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && is_file($real_file)) {
         @unlink($real_file);
-        vitalweb_backup_registrar_bitacora('amarillo', 'Copia borrada manualmente: ' . $nombre . '.');
+        vitalweb_backup_registrar_bitacora('amarillo', sprintf(__('Backup manually deleted: %s.', 'vital-web'), $nombre));
     }
 
     $url = add_query_arg(array('page' => 'vital-web', 'vw_backup_msg' => 'borrada'), admin_url('admin.php'));
@@ -667,22 +667,22 @@ function vitalweb_backup_comprobar_externo() {
         // sin nombre: solo informar modo externo
         return vital_web_resultado(
             'amarillo',
-            'Las copias las gestiona un plugin externo, pero no se ha indicado su nombre.',
-            'Escribe el nombre del plugin de copias en el apartado de Copias de seguridad para que Vital Web pueda comprobar si está activo.'
+            __('Backups are managed by an external plugin, but no name was specified.', 'vital-web'),
+            __('Enter the backup plugin name in the Backups section so Vital Web can check whether it is active.', 'vital-web')
         );
     }
 
     if ($encontrado) {
         return vital_web_resultado(
             'verde',
-            'Las copias las gestiona "' . $nombre_mostrar . '" y el plugin está activo (' . $archivo_encontrado . ').',
-            'Comprueba dentro de ' . $nombre_mostrar . ' que la última copia se haya completado correctamente y que se guarde fuera del servidor.'
+            sprintf(__('Backups are managed by "%1$s" and the plugin is active (%2$s).', 'vital-web'), $nombre_mostrar, $archivo_encontrado),
+            sprintf(__('Check inside %1$s that the last backup completed successfully and is stored outside the server.', 'vital-web'), $nombre_mostrar)
         );
     }
 
     return vital_web_resultado(
         'rojo',
-        'Las copias deberían gestionarlas "' . $nombre_mostrar . '", pero no se ha detectado un plugin activo con ese nombre.',
-        'Activa o reinstala ' . $nombre_mostrar . ', o cambia el ajuste en Vital Web si usas otro plugin de copias.'
+        sprintf(__('Backups should be managed by "%s", but no active plugin with that name was detected. There is no Vital Web backup for this check.', 'vital-web'), $nombre_mostrar),
+        sprintf(__('Activate or reinstall %1$s, or change the setting in Vital Web if you use another backup plugin.', 'vital-web'), $nombre_mostrar)
     );
 }

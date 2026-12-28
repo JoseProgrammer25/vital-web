@@ -96,7 +96,7 @@ function vital_web_etiqueta_comprobacion($clave) {
         return $definidas[$clave]['etiqueta'];
     }
     $legacy = array(
-        'core' => 'Núcleo de WordPress',
+        'core' => __('WordPress core', 'vital-web'),
         'plugins' => 'Plugins',
         'themes' => 'Temas',
     );
@@ -191,7 +191,7 @@ function vital_web_render_pantalla() {
         check_admin_referer('vital_web_ejecutar_ahora', 'vital_web_ejecutar_ahora_nonce');
         if (current_user_can('manage_options')) {
             vital_web_ejecutar_comprobaciones();
-            $mensaje_accion = 'Comprobaciones ejecutadas y guardadas en la bitácora.';
+            $mensaje_accion = __('Checks executed and saved to the log.', 'vital-web');
         }
     }
 
@@ -220,7 +220,7 @@ function vital_web_render_pantalla() {
             $tarjetas[] = array(
                 'comprobacion' => $clave,
                 'estado' => 'desconocido',
-                'mensaje' => 'Sin datos en la ?ltima comprobaci?n. Pulsa "Revisar ahora" para actualizarla.',
+                'mensaje' => __('No data in the last check. Click "Check now" to update it.', 'vital-web'),
             );
         }
     }
@@ -231,7 +231,7 @@ function vital_web_render_pantalla() {
                 <span class="vw-header__icon dashicons dashicons-heart" aria-hidden="true"></span>
                 <div>
                     <h1 class="vw-header__name">Vital Web</h1>
-                    <p class="vw-header__tagline">Salud y mantenimiento de tu sitio</p>
+                    <p class="vw-header__tagline"><?php esc_html_e('Health and maintenance for your site', 'vital-web'); ?></p>
                 </div>
             </div>
             <div class="vw-header__actions">
@@ -243,7 +243,7 @@ function vital_web_render_pantalla() {
                     <?php wp_nonce_field('vital_web_ejecutar_ahora', 'vital_web_ejecutar_ahora_nonce'); ?>
                     <button type="submit" name="vital_web_ejecutar_ahora" class="button button-primary vw-btn-primary">
                         <span class="dashicons dashicons-update" aria-hidden="true"></span>
-                        Revisar ahora
+                        <?php esc_html_e('Check now', 'vital-web'); ?>
                     </button>
                 </form>
             </div>
@@ -274,23 +274,23 @@ function vital_web_render_pantalla() {
         <div class="vw-section">
             <div class="vw-section__header">
                 <div>
-                    <h2 class="vw-section__title">Bitácora de comprobaciones</h2>
+                    <h2 class="vw-section__title"><?php esc_html_e('Checks log', 'vital-web'); ?></h2>
                     <p class="vw-section__subtitle">
-                        <?php echo $ver_todo ? 'Mostrando las últimas 20 pasadas.' : 'Mostrando las 3 últimas pasadas con todo su detalle.'; ?>
+                        <?php echo $ver_todo ? esc_html__('Showing the last 20 runs.', 'vital-web') : esc_html__('Showing the last 3 runs with full detail.', 'vital-web'); ?>
                     </p>
                 </div>
                 <div class="vw-section__meta">
                     <?php if ($ultima_pasada) : ?>
-                        <span class="vw-muted">Última revisión: <?php echo esc_html(vital_web_formatear_fecha($ultima_pasada['ejecutado_en'])); ?></span>
+                        <span class="vw-muted"><?php echo esc_html(sprintf(__('Last check: %s', 'vital-web'), vital_web_formatear_fecha($ultima_pasada['ejecutado_en']))); ?></span>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <div class="vw-log" aria-label="Bitácora de comprobaciones">
+            <div class="vw-log" aria-label="<?php esc_attr_e('Checks log', 'vital-web'); ?>">
                 <?php if (empty($pasadas)) : ?>
                     <div class="vw-empty">
                         <span class="dashicons dashicons-clipboard" aria-hidden="true"></span>
-                        <p>No hay registros todavía. Pulsa <strong>Revisar ahora</strong> para crear la primera pasada.</p>
+                        <p><?php echo wp_kses_post(__('No records yet. Click <strong>Check now</strong> to create the first run.', 'vital-web')); ?></p>
                     </div>
                 <?php else : ?>
                     <?php foreach ($pasadas as $indice => $pasada) :
@@ -301,9 +301,9 @@ function vital_web_render_pantalla() {
                             <div class="vw-run__header">
                                 <div class="vw-run__heading">
                                     <?php if ($es_ultima) : ?>
-                                        <span class="vw-run__tag">Última comprobación</span>
+                                        <span class="vw-run__tag"><?php esc_html_e('Latest check', 'vital-web'); ?></span>
                                     <?php else : ?>
-                                        <span class="vw-run__tag vw-run__tag--muted">Comprobación anterior</span>
+                                        <span class="vw-run__tag vw-run__tag--muted"><?php esc_html_e('Previous check', 'vital-web'); ?></span>
                                     <?php endif; ?>
                                     <span class="vw-run__date"><?php echo esc_html(vital_web_formatear_fecha($pasada['ejecutado_en'])); ?></span>
                                 </div>
@@ -333,7 +333,7 @@ function vital_web_render_pantalla() {
                                             </div>
                                             <p class="vw-item__msg"><?php echo esc_html($que_pasa); ?></p>
                                             <?php if ('' !== $que_tocar) : ?>
-                                                <p class="vw-item__action"><span class="vw-item__action-label">Qué hacer:</span> <?php echo esc_html($que_tocar); ?></p>
+                                                <p class="vw-item__action"><span class="vw-item__action-label"><?php esc_html_e('What to do:', 'vital-web'); ?></span> <?php echo esc_html($que_tocar); ?></p>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -346,28 +346,28 @@ function vital_web_render_pantalla() {
 
             <div class="vw-log-footer">
                 <?php if ($ver_todo) : ?>
-                    <a class="button button-secondary" href="<?php echo esc_url($url_resumen); ?>">Ver solo las 3 últimas</a>
+                    <a class="button button-secondary" href="<?php echo esc_url($url_resumen); ?>"><?php esc_html_e('Show only the last 3', 'vital-web'); ?></a>
                 <?php else : ?>
-                    <a class="button button-secondary" href="<?php echo esc_url($url_historial); ?>">Ver historial completo</a>
+                    <a class="button button-secondary" href="<?php echo esc_url($url_historial); ?>"><?php esc_html_e('Show full history', 'vital-web'); ?></a>
                 <?php endif; ?>
             </div>
         </div>
 
         <div class="vw-card vw-card--full" style="margin-top:16px;">
             <div class="vw-card__head">
-                <h2 class="vw-card__title">Actividad reciente</h2>
-                <p class="vw-card__desc">Eventos operativos de copias y restauraciones (no son comprobaciones).</p>
+                <h2 class="vw-card__title"><?php esc_html_e('Recent activity', 'vital-web'); ?></h2>
+                <p class="vw-card__desc"><?php esc_html_e('Operational events for backups and restores (not checks).', 'vital-web'); ?></p>
             </div>
             <?php if (empty($eventos_recientes)) : ?>
-                <p class="vw-empty">No hay actividad reciente.</p>
+                <p class="vw-empty"><?php esc_html_e('No recent activity.', 'vital-web'); ?></p>
             <?php else : ?>
                 <table class="widefat striped vw-table">
                     <thead>
                         <tr>
-                            <th scope="col">Fecha</th>
-                            <th scope="col">Evento</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Mensaje</th>
+                            <th scope="col"><?php esc_html_e('Date', 'vital-web'); ?></th>
+                            <th scope="col"><?php esc_html_e('Event', 'vital-web'); ?></th>
+                            <th scope="col"><?php esc_html_e('Status', 'vital-web'); ?></th>
+                            <th scope="col"><?php esc_html_e('Message', 'vital-web'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -375,7 +375,7 @@ function vital_web_render_pantalla() {
                             $ev_estado = isset($ev['estado']) ? (string) $ev['estado'] : 'desconocido';
                             $ev_clase = function_exists('vital_web_estado_clase') ? vital_web_estado_clase($ev_estado) : 'vw-status--desconocido';
                             $ev_etiqueta = function_exists('vital_web_estado_etiqueta') ? vital_web_estado_etiqueta($ev_estado) : ucfirst($ev_estado);
-                            $ev_nombre = isset($ev['comprobacion']) ? vital_web_etiqueta_comprobacion($ev['comprobacion']) : 'Evento';
+                            $ev_nombre = isset($ev['comprobacion']) ? vital_web_etiqueta_comprobacion($ev['comprobacion']) : __('Event', 'vital-web');
                             ?>
                             <tr>
                                 <td><?php echo esc_html(mysql2date('d/m/Y H:i', $ev['ejecutado_en'])); ?></td>
@@ -419,17 +419,17 @@ function vital_web_render_pantalla() {
     $avisos = array(
         'ajustes' => array('success', 'Ajustes de copias guardados.'),
         'creada'  => array('success', 'Copia creada correctamente.'),
-        'error'   => array('error', 'La copia no se pudo crear. Revisa la bitácora para ver la causa.'),
+        'error'   => array('error', __('The backup could not be created. Check the log for the cause.', 'vital-web')),
         'borrada' => array('success', 'Copia borrada.'),
         'externo' => array('warning', 'Las copias propias están desactivadas porque usas un plugin externo.'),
         'restaurada' => array('success', 'Copia restaurada correctamente. ' . ($restore_sum !== '' ? $restore_sum . '.' : 'La base de datos y wp-content se han recuperado al estado de la copia.')),
-        'restaurada_parcial' => array('warning', 'Restauración completada con incidencias. ' . ($restore_sum !== '' ? $restore_sum . '.' : '') . ' Revisa la bitácora para ver el detalle de los archivos fallidos.'),
-        'restore_error' => array('error', 'La restauración falló: ' . ($restore_err !== '' ? $restore_err : 'revisa la bitácora para ver el detalle.')),
-        'confirmar' => array('warning', 'Confirma la restauración: esta acción sobrescribirá la base de datos y los archivos actuales.'),
+        'restaurada_parcial' => array('warning', __('Restore completed with issues. ', 'vital-web') . ($restore_sum !== '' ? $restore_sum . '.' : '') . ' Revisa la bitácora para ver el detalle de los archivos fallidos.'),
+        'restore_error' => array('error', __('Restore failed: ', 'vital-web') . ($restore_err !== '' ? $restore_err : 'revisa la bitácora para ver el detalle.')),
+        'confirmar' => array('warning', __('Confirm the restore: this action will overwrite the current database and files.', 'vital-web')),
     );
 
     $ultima_ok = ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' === $estado['registro']['estado']);
-    $ultima_texto = 'Todavía no hay copias registradas.';
+    $ultima_texto = __('No backups registered yet.', 'vital-web');
     if (!empty($estado['archivo'])) {
         $ultima_texto = 'Última copia: ' . vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])) . ' (' . size_format($estado['archivo']['tamano'], 2) . ')';
         if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
@@ -451,8 +451,8 @@ function vital_web_render_pantalla() {
     <div class="vw-section vw-backup-section" id="vw-copias">
         <div class="vw-section__header">
             <div>
-                <h2 class="vw-section__title">Copias de seguridad</h2>
-                <p class="vw-section__subtitle">Copia completa (base de datos + wp-content). La restauración sobrescribe el sitio actual.</p>
+                <h2 class="vw-section__title"><?php esc_html_e('Backups', 'vital-web'); ?></h2>
+                <p class="vw-section__subtitle"><?php esc_html_e('Full backup (database + wp-content). Restoring overwrites the current site.', 'vital-web'); ?></p>
             </div>
             <div class="vw-section__meta">
                 <span class="vw-muted"><?php echo esc_html($ultima_texto); ?></span>
@@ -466,88 +466,88 @@ function vital_web_render_pantalla() {
 
             <div class="vw-backup-grid">
                 <div class="vw-backup-card">
-                    <h3 class="vw-backup-card__title">Ajustes</h3>
+                    <h3 class="vw-backup-card__title"><?php esc_html_e('Settings', 'vital-web'); ?></h3>
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-backup-form">
                         <input type="hidden" name="action" value="vitalweb_backup_guardar">
                         <?php wp_nonce_field('vitalweb_backup_ajustes', 'vitalweb_backup_nonce'); ?>
 
                         <label class="vw-field vw-field--check">
                             <input type="checkbox" name="vital_web_backup[externo_activo]" value="1" <?php checked($externo, true); ?>>
-                            <span>Yo uso otro plugin para las copias</span>
+                            <span><?php esc_html_e('I use another plugin for backups', 'vital-web'); ?></span>
                         </label>
 
                         <label class="vw-field">
-                            <span class="vw-field__label">Nombre del plugin externo (ej. UpdraftPlus)</span>
+                            <span class="vw-field__label"><?php esc_html_e('External plugin name (e.g. UpdraftPlus)', 'vital-web'); ?></span>
                             <input type="text" class="regular-text" name="vital_web_backup[externo_nombre]" value="<?php echo esc_attr($opciones['externo_nombre']); ?>" placeholder="UpdraftPlus, Akeeba, Duplicator...">
                         </label>
 
                         <label class="vw-field">
-                            <span class="vw-field__label">Frecuencia automática</span>
+                            <span class="vw-field__label"><?php esc_html_e('Automatic frequency', 'vital-web'); ?></span>
                             <select name="vital_web_backup[frecuencia]" <?php disabled($externo); ?>>
                                 <?php foreach ($freq_labels as $valor => $etiqueta) : ?>
                                     <option value="<?php echo esc_attr($valor); ?>" <?php selected($opciones['frecuencia'], $valor); ?>><?php echo esc_html($etiqueta); ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <?php if ($externo) : ?>
-                                <span class="vw-field__help">Desactivada porque usas un plugin externo.</span>
+                                <span class="vw-field__help"><?php esc_html_e('Disabled because you use an external plugin.', 'vital-web'); ?></span>
                             <?php elseif ($prox) : ?>
-                                <span class="vw-field__help">Próxima copia automática: <?php echo esc_html(vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $prox + (get_option('gmt_offset') * HOUR_IN_SECONDS)))); ?>.</span>
+                                <span class="vw-field__help"><?php echo esc_html(sprintf(__('Next automatic backup: %s.', 'vital-web'), vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $prox + (get_option('gmt_offset') * HOUR_IN_SECONDS))))); ?></span>
                             <?php else : ?>
-                                <span class="vw-field__help">La copia automática está desactivada.</span>
+                                <span class="vw-field__help"><?php esc_html_e('Automatic backups are disabled.', 'vital-web'); ?></span>
                             <?php endif; ?>
                         </label>
 
                         <label class="vw-field">
-                            <span class="vw-field__label">Copias a conservar</span>
+                            <span class="vw-field__label"><?php esc_html_e('Backups to keep', 'vital-web'); ?></span>
                             <input type="number" min="1" max="20" name="vital_web_backup[retencion]" value="<?php echo esc_attr((string) $opciones['retencion']); ?>" class="small-text">
-                            <span class="vw-field__help">Se guardan las últimas N y se borran las más antiguas.</span>
+                            <span class="vw-field__help"><?php esc_html_e('The last N backups are kept and older ones are deleted.', 'vital-web'); ?></span>
                         </label>
 
                         <p class="vw-backup-actions">
-                            <button type="submit" class="button button-primary">Guardar ajustes</button>
+                            <button type="submit" class="button button-primary"><?php esc_html_e('Save settings', 'vital-web'); ?></button>
                         </p>
                     </form>
                 </div>
 
                 <div class="vw-backup-card">
-                    <h3 class="vw-backup-card__title">Copia manual</h3>
+                    <h3 class="vw-backup-card__title"><?php esc_html_e('Manual backup', 'vital-web'); ?></h3>
                     <?php if ($externo) : ?>
                         <div class="vw-backup-notice vw-backup-notice--info">
-                            <p><strong>Las copias las gestiona <?php echo esc_html($opciones['externo_nombre'] !== '' ? $opciones['externo_nombre'] : 'otro plugin'); ?>.</strong></p>
-                            <p>Vital Web no creará copias propias mientras este modo esté activo. Solo comprueba que el plugin indicado esté presente.</p>
+                            <p><strong><?php echo esc_html(sprintf(__('Backups are managed by %s.', 'vital-web'), $opciones['externo_nombre'] !== '' ? $opciones['externo_nombre'] : __('another plugin', 'vital-web'))); ?></strong></p>
+                            <p><?php esc_html_e('Vital Web will not create its own backups while this mode is active. It only checks that the indicated plugin is present.', 'vital-web'); ?></p>
                         </div>
                     <?php else : ?>
-                        <p class="vw-muted">Crea una copia completa ahora mismo (base de datos + wp-content). Puede tardar según el tamaño del sitio.</p>
+                        <p class="vw-muted"><?php esc_html_e('Create a full backup now (database + wp-content). It may take a while depending on site size.', 'vital-web'); ?></p>
                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                             <input type="hidden" name="action" value="vitalweb_backup_crear">
                             <?php wp_nonce_field('vitalweb_backup_crear', 'vitalweb_backup_crear_nonce'); ?>
                             <button type="submit" class="button button-secondary">
-                                <span class="dashicons dashicons-database" aria-hidden="true"></span> Crear copia ahora
+                                <span class="dashicons dashicons-database" aria-hidden="true"></span> <?php esc_html_e('Create backup now', 'vital-web'); ?>
                             </button>
                         </form>
                     <?php endif; ?>
 
                     <div class="vw-backup-state">
                         <span class="vw-badge <?php echo $ultima_ok ? 'vw-badge--ok' : (!empty($estado['archivo']) ? 'vw-badge--aviso' : 'vw-badge--desconocido'); ?>">
-                            <?php echo $ultima_ok ? 'Última copia correcta' : (!empty($estado['archivo']) ? 'Copia disponible' : 'Sin copias'); ?>
+                            <?php echo $ultima_ok ? esc_html__('Last backup OK', 'vital-web') : (!empty($estado['archivo']) ? esc_html__('Backup available', 'vital-web') : esc_html__('No backups', 'vital-web')); ?>
                         </span>
                     </div>
                 </div>
             </div>
 
             <div class="vw-backup-list">
-                <h3 class="vw-backup-card__title">Copias guardadas</h3>
-                <p class="vw-restore-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <strong>Restaurar está pensado para entornos de prueba.</strong> Sobrescribe la base de datos y los archivos actuales. Antes de restaurar se crea automáticamente una copia de rescate.</p>
+                <h3 class="vw-backup-card__title"><?php esc_html_e('Saved backups', 'vital-web'); ?></h3>
+                <p class="vw-restore-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <strong><?php esc_html_e('Restore is intended for test environments.', 'vital-web'); ?></strong> <?php esc_html_e('It overwrites the current database and files. A rescue backup is created automatically before restoring.', 'vital-web'); ?></p>
                 <?php if (empty($lista)) : ?>
-                    <p class="vw-muted">No hay copias guardadas en la carpeta de Vital Web.</p>
+                    <p class="vw-muted"><?php esc_html_e('No backups stored in the Vital Web folder.', 'vital-web'); ?></p>
                 <?php else : ?>
                     <table class="widefat striped vw-backup-table">
                         <thead>
                             <tr>
-                                <th>Archivo</th>
-                                <th>Fecha</th>
-                                <th>Tamaño</th>
-                                <th>Acciones</th>
+                                <th><?php esc_html_e('File', 'vital-web'); ?></th>
+                                <th><?php esc_html_e('Date', 'vital-web'); ?></th>
+                                <th><?php esc_html_e('Size', 'vital-web'); ?></th>
+                                <th><?php esc_html_e('Actions', 'vital-web'); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -561,24 +561,24 @@ function vital_web_render_pantalla() {
                                     <td><?php echo esc_html(vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $copia['fecha']))); ?></td>
                                     <td><?php echo esc_html(size_format($copia['tamano'], 2)); ?></td>
                                     <td class="vw-backup-table__actions">
-                                        <a class="button button-small" href="<?php echo esc_url($descargar); ?>">Descargar</a>
-                                        <a class="button button-small button-link-delete" href="<?php echo esc_url($borrar); ?>" onclick="return confirm('¿Borrar esta copia? Esta acción no se puede deshacer.');">Borrar</a>
+                                        <a class="button button-small" href="<?php echo esc_url($descargar); ?>"><?php esc_html_e('Download', 'vital-web'); ?></a>
+                                        <a class="button button-small button-link-delete" href="<?php echo esc_url($borrar); ?>" onclick="return confirm('<?php echo esc_js(__('Delete this backup? This action cannot be undone.', 'vital-web')); ?>');"><?php esc_html_e('Delete', 'vital-web'); ?></a>
                                         <?php if ($es_confirmar) : ?>
                                             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-restore-form">
                                                 <input type="hidden" name="action" value="vitalweb_backup_restaurar">
                                                 <input type="hidden" name="archivo" value="<?php echo esc_attr($copia['nombre']); ?>">
                                                 <input type="hidden" name="vw_confirm_restore" value="RESTAURAR">
                                                 <?php wp_nonce_field('vitalweb_backup_restaurar_' . $copia['nombre']); ?>
-                                                <button type="submit" class="button button-small vw-btn-restore-confirm">Confirmar restauración</button>
-                                                <a class="button button-small" href="<?php echo esc_url(add_query_arg(array('page' => 'vital-web'), admin_url('admin.php'))); ?>">Cancelar</a>
-                                                <span class="vw-restore-confirm-text">Se va a sobrescribir la base de datos y wp-content. Se ha creado/creará una copia de rescate antes.</span>
+                                                <button type="submit" class="button button-small vw-btn-restore-confirm"><?php esc_html_e('Confirm restore', 'vital-web'); ?></button>
+                                                <a class="button button-small" href="<?php echo esc_url(add_query_arg(array('page' => 'vital-web'), admin_url('admin.php'))); ?>"><?php esc_html_e('Cancel', 'vital-web'); ?></a>
+                                                <span class="vw-restore-confirm-text"><?php esc_html_e('The database and wp-content will be overwritten. A rescue backup has been/will be created first.', 'vital-web'); ?></span>
                                             </form>
                                         <?php else : ?>
                                             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="vw-restore-form">
                                                 <input type="hidden" name="action" value="vitalweb_backup_restaurar">
                                                 <input type="hidden" name="archivo" value="<?php echo esc_attr($copia['nombre']); ?>">
                                                 <?php wp_nonce_field('vitalweb_backup_restaurar_' . $copia['nombre']); ?>
-                                                <button type="submit" class="button button-small vw-btn-restore">Restaurar</button>
+                                                <button type="submit" class="button button-small vw-btn-restore"><?php esc_html_e('Restore', 'vital-web'); ?></button>
                                             </form>
                                         <?php endif; ?>
                                     </td>
