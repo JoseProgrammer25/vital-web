@@ -2,7 +2,7 @@
 Contributors: joseprogrammer25
 Tags: maintenance, backup, monitoring, log
 Requires at least: 6.0
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -28,12 +28,12 @@ Vital Web is a daily maintenance and monitoring plugin for WordPress. It runs ni
 Each check stores a status (OK, Warning, Problem, or Not checkable), a description of what is happening, and a suggested action in the `wp_vital_web_bitacora` table (using your site's table prefix). The admin screen shows an overall status, cards for each area, the last 3 runs in detail (or up to 20), and a separate table of recent backup and restore events.
 
 = Backups =
-* Creates a ZIP containing a full SQL dump of the database in `database/` (table structures and data) and a copy of `wp-content`, excluding `.git` files, `wp-content/cache`, and the plugin's own backup folder.
-* Stored outside the public web root in `vital-web-backups/` next to the WordPress installation when possible; otherwise in `wp-content/uploads/vital-web-backups/`, protected with `.htaccess`, `index.php`, and `web.config`.
+* Creates a ZIP containing a full SQL dump of the database in `database/` (table structures and data for tables that use the site's `$wpdb->prefix`) and a copy of `wp-content`, excluding `.git` files, `wp-content/cache`, and the plugin's own backup folder.
+* Stored outside the public web root in `vital-web-backups/` next to the WordPress installation. If that folder cannot be created, the backup fails with a clear error and no copy is made.
 * Random file names; download and deletion are available only from the admin screen and require the `manage_options` capability.
 * Configurable retention (1 to 20 backups, default 5); older backups are removed automatically.
 * Manual creation and optional automatic backups (disabled, daily, weekly, monthly, or yearly via WP-Cron). You can also delegate backups to an external plugin: Vital Web then stops creating its own backups and checks that the indicated plugin is active.
-* Restore is intended for test environments. It validates the ZIP, creates a rescue backup before changing anything, replays the SQL dump (replacing the current database tables), and copies the `wp-content` files from the ZIP over the existing ones. **Restore overwrites the current database and files**: test it on a staging copy first and keep an external backup.
+* Restore is intended for test environments. It validates the ZIP, creates a rescue backup before changing anything, replays only SQL statements for tables that use the current site's prefix (tables with other prefixes are never dropped or modified, even if present in an old backup), and copies the `wp-content` files from the ZIP over the existing ones. **Restore overwrites the current site's database tables and files**: test it on a staging copy first and keep an external backup.
 
 = Requirements =
 * WordPress 6.0 or higher and PHP 8.1 or higher.
@@ -60,11 +60,11 @@ In a dedicated database table, `wp_vital_web_bitacora` (with your site's table p
 
 = What is included in a backup and where is it saved? =
 
-Each ZIP contains a full SQL dump of the database in `database/` and a copy of `wp-content`. It is saved in `vital-web-backups/` outside the public web root when possible; otherwise in `wp-content/uploads/vital-web-backups/`, protected against direct access.
+Each ZIP contains a full SQL dump of the site's database tables (current `$wpdb->prefix`) in `database/` and a copy of `wp-content`. It is saved in `vital-web-backups/` outside the public web root, next to the WordPress installation. If that folder cannot be created, the backup fails with a clear error.
 
 = What does restore do? =
 
-Restore is intended for test environments. It first creates a rescue backup, then replaces the current database tables with the SQL dump from the ZIP and copies the `wp-content` files from the ZIP over the existing files. It overwrites the current database and files.
+Restore is intended for test environments. It first creates a rescue backup, then replays only SQL statements for tables that use the current site's prefix (other prefixes are never dropped or modified) and copies the `wp-content` files from the ZIP over the existing files. It overwrites the current site's database tables and files.
 
 = Can I use my existing backup plugin? =
 

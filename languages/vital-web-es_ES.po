@@ -202,13 +202,13 @@ msgid "Restore"
 msgstr "Restaurar"
 
 msgid "The backups folder could not be created."
-msgstr "No se pudo crear la carpeta de copias."
+msgstr "No se pudo crear la carpeta de copias fuera de la raíz pública. No se creó la copia."
 
 msgid "The SQL backup file could not be created."
 msgstr "No se pudo crear el archivo SQL de la copia."
 
 msgid "Database tables could not be read."
-msgstr "No se pudieron leer las tablas de la base de datos."
+msgstr "No se pudieron leer las tablas de la base de datos del sitio (prefijo actual)."
 
 msgid "Table structure could not be read: %s."
 msgstr "No se pudo leer la estructura de la tabla: %s."
