@@ -417,34 +417,34 @@ function vital_web_render_pantalla() {
     $restore_err = isset($_GET['vw_restore_err']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_err'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $restore_sum = isset($_GET['vw_restore_sum']) ? sanitize_text_field(wp_unslash($_GET['vw_restore_sum'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $avisos = array(
-        'ajustes' => array('success', 'Ajustes de copias guardados.'),
-        'creada'  => array('success', 'Copia creada correctamente.'),
+        'ajustes' => array('success', __('Backup settings saved.', 'vital-web')),
+        'creada'  => array('success', __('Backup created successfully.', 'vital-web')),
         'error'   => array('error', __('The backup could not be created. Check the log for the cause.', 'vital-web')),
-        'borrada' => array('success', 'Copia borrada.'),
-        'externo' => array('warning', 'Las copias propias están desactivadas porque usas un plugin externo.'),
-        'restaurada' => array('success', 'Copia restaurada correctamente. ' . ($restore_sum !== '' ? $restore_sum . '.' : 'La base de datos y wp-content se han recuperado al estado de la copia.')),
-        'restaurada_parcial' => array('warning', __('Restore completed with issues. ', 'vital-web') . ($restore_sum !== '' ? $restore_sum . '.' : '') . ' Revisa la bitácora para ver el detalle de los archivos fallidos.'),
-        'restore_error' => array('error', __('Restore failed: ', 'vital-web') . ($restore_err !== '' ? $restore_err : 'revisa la bitácora para ver el detalle.')),
+        'borrada' => array('success', __('Backup deleted.', 'vital-web')),
+        'externo' => array('warning', __('Built-in backups are disabled because you use an external plugin.', 'vital-web')),
+        'restaurada' => array('success', __('Backup restored successfully.', 'vital-web') . ' ' . ($restore_sum !== '' ? $restore_sum . '.' : __('The database and wp-content were restored to the backup state.', 'vital-web'))),
+        'restaurada_parcial' => array('warning', __('Restore completed with issues. ', 'vital-web') . ($restore_sum !== '' ? $restore_sum . '.' : '') . ' ' . __('Check the log for details on failed files.', 'vital-web')),
+        'restore_error' => array('error', __('Restore failed: ', 'vital-web') . ($restore_err !== '' ? $restore_err : __('check the log for details.', 'vital-web'))),
         'confirmar' => array('warning', __('Confirm the restore: this action will overwrite the current database and files.', 'vital-web')),
     );
 
     $ultima_ok = ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' === $estado['registro']['estado']);
     $ultima_texto = __('No backups registered yet.', 'vital-web');
     if (!empty($estado['archivo'])) {
-        $ultima_texto = 'Última copia: ' . vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])) . ' (' . size_format($estado['archivo']['tamano'], 2) . ')';
+        $ultima_texto = sprintf(__('Last backup: %1$s (%2$s)', 'vital-web'), vital_web_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])), size_format($estado['archivo']['tamano'], 2));
         if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
-            $ultima_texto .= ' - la última ejecución registró un problema.';
+            $ultima_texto .= ' - ' . __('the last run reported a problem.', 'vital-web');
         }
     } elseif ($estado['registro']) {
-        $ultima_texto = 'Último intento: ' . vital_web_formatear_fecha($estado['registro']['ejecutado_en']) . ' - ' . vital_web_mensaje_resumen($estado['registro']['mensaje']);
+        $ultima_texto = sprintf(__('Last attempt: %1$s - %2$s', 'vital-web'), vital_web_formatear_fecha($estado['registro']['ejecutado_en']), vital_web_mensaje_resumen($estado['registro']['mensaje']));
     }
 
     $freq_labels = array(
-        'desactivado' => 'Desactivado',
-        'daily'       => 'Diariamente',
-        'weekly'      => 'Semanalmente',
-        'monthly'     => 'Mensualmente',
-        'yearly'      => 'Anualmente',
+        'desactivado' => __('Disabled', 'vital-web'),
+        'daily'       => __('Daily', 'vital-web'),
+        'weekly'      => __('Weekly', 'vital-web'),
+        'monthly'     => __('Monthly', 'vital-web'),
+        'yearly'      => __('Yearly', 'vital-web'),
     );
     $prox = wp_next_scheduled('vitalweb_cron_backup');
     ?>
