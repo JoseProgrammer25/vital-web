@@ -189,13 +189,14 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
     $wpdb->query('SET FOREIGN_KEY_CHECKS=0');
     $buffer = '';
     $sentencias = 0;
+    $sentencias_tablas = 0;
     $omitidas = 0;
     $errores = array();
     $dentro_string = false;
     $escape = false;
     $string_char = '';
 
-    $ejecutar = function ($sql) use (&$wpdb, &$sentencias, &$omitidas, &$errores, &$fh) {
+    $ejecutar = function ($sql) use (&$wpdb, &$sentencias, &$sentencias_tablas, &$omitidas, &$errores, &$fh) {
         $sql = trim($sql);
         if ('' === $sql) {
             return null;
@@ -205,6 +206,11 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
             return null;
         }
         $sentencias++;
+        $tablas = vitalweb_restore_tablas_en_sentencia($sql);
+        // UNLOCK TABLES returns a marker, not a real table.
+        if (!empty($tablas) && array('__vw_unlock__') !== $tablas) {
+            $sentencias_tablas++;
+        }
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Replaying statements from a trusted backup SQL dump; cannot be parameterized.
         $resultado = $wpdb->query($sql);
         if (false === $resultado && !empty($wpdb->last_error)) {
@@ -282,8 +288,9 @@ function vitalweb_restore_ejecutar_sql($ruta_sql) {
     }
 
     return array(
-        'sentencias' => $sentencias,
-        'omitidas'   => $omitidas,
+        'sentencias'        => $sentencias,
+        'sentencias_tablas' => $sentencias_tablas,
+        'omitidas'          => $omitidas,
     );
 }
 
@@ -486,7 +493,9 @@ function vitalweb_restaurar_backup($archivo) {
     $sentencias_sql = is_array($sql_res) && isset($sql_res['sentencias']) ? (int) $sql_res['sentencias'] : (int) $sql_res;
     $omitidas_sql = is_array($sql_res) && isset($sql_res['omitidas']) ? (int) $sql_res['omitidas'] : 0;
 
-    if (0 === $sentencias_sql) {
+    $sentencias_tablas_sql = isset($sql_res['sentencias_tablas']) ? (int) $sql_res['sentencias_tablas'] : 0;
+
+    if (0 === $sentencias_tablas_sql) {
         $msg = sprintf(
             /* translators: 1: backup filename, 2: skipped statements count, 3: rescue backup filename. */
             __('Restore aborted before touching files: no SQL statements matching this site prefix were executed from "%1$s" (%2$d statements skipped due to other prefixes or disallowed syntax). Rescue backup: %3$s.', 'vital-web'),
@@ -527,8 +536,8 @@ function vitalweb_restaurar_backup($archivo) {
 
     $duracion = round(microtime(true) - $inicio, 2);
     $estado = ($fallidos > 0) ? 'rojo' : 'verde';
-    /* translators: 1: backup filename, 2: executed SQL statements, 3: copied files, 4: total files, 5: failed files, 6: skipped SQL statements. */
     $msg = sprintf(
+        /* translators: 1: backup filename, 2: executed SQL statements, 3: copied files, 4: total files, 5: failed files, 6: skipped SQL statements. */
         __('Restore finished from "%1$s". Database: OK (%2$d statements, %6$d skipped). Files restored: %3$d of %4$d copied, %5$d failed.', 'vital-web'),
         $nombre,
         $sentencias_sql,
