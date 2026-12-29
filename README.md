@@ -47,16 +47,16 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 
 Cada copia es un ZIP con nombre aleatorio (`vw-backup-...zip`) que contiene:
 
-- `database/`: un volcado SQL completo de la base de datos (estructura y datos de todas las tablas).
+- `database/`: un volcado SQL completo de la base de datos (estructura y datos de las tablas que usan el prefijo `$wpdb->prefix` del sitio).
 - `wp-content/`: una copia de `wp-content`, excluyendo `.git`, `.gitignore`, `.gitattributes`, `wp-content/cache` y la propia carpeta de copias del plugin.
 
-Se guarda, cuando es posible, en `vital-web-backups/` fuera de la raíz pública (junto a la instalación de WordPress); si no, en `wp-content/uploads/vital-web-backups/` con protección de acceso (`.htaccess`, `index.php`, `web.config`). La descarga y el borrado solo se permiten desde el panel de administración, y las copias más antiguas se eliminan según la retención configurada.
+Se guarda en `vital-web-backups/` fuera de la raíz pública (junto a la instalación de WordPress). Si esa carpeta no se puede crear, la copia falla con un error claro y no se realiza. La descarga y el borrado solo se permiten desde el panel de administración, y las copias más antiguas se eliminan según la retención configurada.
 
 ### Restauración
 
-La restauración está pensada para **entornos de prueba**. Antes de modificar nada crea una copia de rescate y valida que el ZIP contenga el volcado SQL y `wp-content`. Después importa el SQL —con `DROP TABLE` y `CREATE TABLE`, sustituyendo las tablas actuales— y copia los archivos de `wp-content` del ZIP sobre el `wp-content` actual.
+La restauración está pensada para **entornos de prueba**. Antes de modificar nada crea una copia de rescate y valida que el ZIP contenga el volcado SQL y `wp-content`. Después importa solo las sentencias SQL de tablas que usan el prefijo actual del sitio (`$wpdb->prefix`): nunca borra ni modifica tablas con otro prefijo, aunque aparezcan en una copia antigua. Luego copia los archivos de `wp-content` del ZIP sobre el `wp-content` actual.
 
-**La restauración sobrescribe la base de datos y los archivos actuales.** Pruébala primero en un entorno de pruebas o una copia del sitio y mantén siempre una copia externa.
+**La restauración sobrescribe las tablas del sitio actual y los archivos actuales.** Pruébala primero en un entorno de pruebas o una copia del sitio y mantén siempre una copia externa.
 
 ## Licencia
 

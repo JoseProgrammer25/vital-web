@@ -52,24 +52,16 @@ function vitalweb_backup_actualizar_opciones($nuevas) {
 
 function vitalweb_backup_directorio() {
     $fuera = trailingslashit(dirname(ABSPATH)) . 'vital-web-backups';
-    $dentro = trailingslashit(WP_CONTENT_DIR) . 'uploads/vital-web-backups';
 
-    $dir = $fuera;
-    $ubicacion = 'fuera';
-    if (!vitalweb_backup_asegurar_directorio($dir)) {
-        $dir = $dentro;
-        $ubicacion = 'uploads';
-        if (!vitalweb_backup_asegurar_directorio($dir)) {
-            return new WP_Error('vw_backup_dir', __('The backups folder could not be created.', 'vital-web'));
-        }
+    if (!vitalweb_backup_asegurar_directorio($fuera)) {
+        return new WP_Error('vw_backup_dir', __('The backups folder could not be created outside the public web root. Backup was not created.', 'vital-web'));
     }
 
-    // proteger siempre que exista (especialmente uploads)
-    vitalweb_backup_proteger_directorio($dir);
+    vitalweb_backup_proteger_directorio($fuera);
 
     return array(
-        'path' => $dir,
-        'ubicacion' => $ubicacion,
+        'path'      => $fuera,
+        'ubicacion' => 'fuera',
     );
 }
 
@@ -126,10 +118,35 @@ function vitalweb_backup_borrar_archivo($ruta) {
 function vitalweb_backup_es_nombre_valido($nombre) {
     return is_string($nombre) && (bool) preg_match('/^vw-backup-[A-Za-z0-9\-]+\.zip$/', $nombre);
 }
+
 function vitalweb_backup_registrar_bitacora($estado, $mensaje) {
     if (function_exists('vital_web_bitacora_insertar')) {
         vital_web_bitacora_insertar('copia_seguridad', $estado, $mensaje, current_time('mysql'));
     }
+}
+
+function vitalweb_backup_tablas_permitidas() {
+    global $wpdb;
+    $like = $wpdb->esc_like($wpdb->prefix) . '%';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Full DB backup needs direct reads of current tables without cache.
+    $tablas = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $like));
+    if (!is_array($tablas)) {
+        return array();
+    }
+    $permitidas = array();
+    foreach ($tablas as $tabla) {
+        $tabla = (string) $tabla;
+        if ('' !== $tabla && strpos($tabla, $wpdb->prefix) === 0) {
+            $permitidas[] = $tabla;
+        }
+    }
+    return $permitidas;
+}
+
+function vitalweb_backup_tabla_permitida($tabla) {
+    global $wpdb;
+    $tabla = (string) $tabla;
+    return '' !== $tabla && strpos($tabla, $wpdb->prefix) === 0;
 }
 
 function vitalweb_backup_dump_base_datos($ruta_sql) {
@@ -146,9 +163,8 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Streaming write for large SQL dump.
     fwrite($fh, $cabecera);
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table names come from SHOW TABLES on this site; full DB dump needs direct reads without cache.
-    $tablas = $wpdb->get_col('SHOW TABLES');
-    if (!is_array($tablas)) {
+    $tablas = vitalweb_backup_tablas_permitidas();
+    if (empty($tablas)) {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Paired with streaming fopen above.
         fclose($fh);
         vitalweb_backup_borrar_archivo($ruta_sql);
@@ -157,10 +173,10 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
 
     foreach ($tablas as $tabla) {
         $tabla = (string) $tabla;
-        if ('' === $tabla) {
+        if ('' === $tabla || !vitalweb_backup_tabla_permitida($tabla)) {
             continue;
         }
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table names come from SHOW TABLES on this site; full DB dump needs direct reads without cache.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name validated against current site prefix; SHOW CREATE TABLE cannot be parameterized.
         $crear = $wpdb->get_row("SHOW CREATE TABLE `{$tabla}`", ARRAY_N);
         if (!is_array($crear) || !isset($crear[1])) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Paired with streaming fopen above.
@@ -177,7 +193,7 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Streaming write for large SQL dump.
         fwrite($fh, $crear[1] . ";\n\n");
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table names come from SHOW TABLES on this site; full DB dump needs direct reads without cache.
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name validated against current site prefix; cannot be parameterized.
         $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tabla}`");
         if ($total <= 0) {
             continue;
@@ -186,7 +202,7 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
         $lote = 200;
         $offset = 0;
         while ($offset < $total) {
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table names come from SHOW TABLES on this site; full DB dump needs direct reads without cache.
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name validated against current site prefix; limit/offset parameterized.
             $filas = $wpdb->get_results($wpdb->prepare("SELECT * FROM `{$tabla}` LIMIT %d OFFSET %d", $lote, $offset), ARRAY_A);
             if (!is_array($filas) || empty($filas)) {
                 break;
@@ -200,11 +216,8 @@ function vitalweb_backup_dump_base_datos($ruta_sql) {
                         $valores[] = 'NULL';
                     } elseif (is_int($valor) || is_float($valor)) {
                         $valores[] = (string) $valor;
-                    } elseif (is_numeric($valor) && preg_match('/^-?[0-9]+(\.[0-9]+)?$/', (string) $valor)) {
-                        // mantener numeros como numeros cuando vienen como string
-                        $valores[] = (string) $valor;
                     } else {
-                        // esc_sql escapa comillas para SQL; envolver en comillas simples
+                        // Always quote string values to preserve leading zeros and avoid numeric coercion.
                         $valores[] = "'" . esc_sql((string) $valor) . "'";
                     }
                 }
@@ -320,11 +333,6 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     if (!is_wp_error($dir_backup)) {
         $excluir[] = rtrim(str_replace('\\', '/', $dir_backup['path']), '/');
     }
-    // evitar incluir la carpeta de uploads de backups si está dentro de wp-content
-    $uploads = wp_upload_dir();
-    if (!empty($uploads['basedir'])) {
-        $excluir[] = rtrim(str_replace('\\', '/', $uploads['basedir']), '/') . '/vital-web-backups';
-    }
     // cache conocida
     $excluir[] = rtrim(str_replace('\\', '/', WP_CONTENT_DIR), '/') . '/cache';
 
@@ -341,7 +349,8 @@ function vitalweb_backup_crear_zip($ruta_zip, $ruta_sql) {
     }
     return true;
 }
-function vitalweb_backup_purgar_antiguas($retencion) {
+
+function vitalweb_backup_purgar_antiguas($retencion, $excluir_archivos = array()) {
     $dir_info = vitalweb_backup_directorio();
     if (is_wp_error($dir_info)) {
         return;
@@ -355,9 +364,28 @@ function vitalweb_backup_purgar_antiguas($retencion) {
     usort($archivos, function ($a, $b) {
         return @filemtime($b) - @filemtime($a);
     });
+
+    $excluidos = array();
+    if (is_array($excluir_archivos)) {
+        foreach ($excluir_archivos as $ex) {
+            if (!is_string($ex) || '' === $ex) {
+                continue;
+            }
+            $excluidos[basename($ex)] = true;
+            $real = realpath($ex);
+            if ($real) {
+                $excluidos[basename($real)] = true;
+            }
+        }
+    }
+
     $sobran = array_slice($archivos, $retencion);
     foreach ($sobran as $archivo) {
-        if (is_file($archivo) && vitalweb_backup_es_nombre_valido(basename($archivo))) {
+        $base = basename($archivo);
+        if (isset($excluidos[$base])) {
+            continue;
+        }
+        if (is_file($archivo) && vitalweb_backup_es_nombre_valido($base)) {
             vitalweb_backup_borrar_archivo($archivo);
         }
     }
@@ -404,7 +432,8 @@ function vitalweb_backup_estado_ultima() {
     }
     return array('archivo' => $ultima, 'registro' => $registro);
 }
-function vitalweb_ejecutar_backup() {
+
+function vitalweb_ejecutar_backup($excluir_purga = array(), $omitir_purga = false) {
     $inicio = microtime(true);
     $opciones = vitalweb_backup_get_opciones();
 
@@ -449,9 +478,11 @@ function vitalweb_ejecutar_backup() {
     $duracion = round(microtime(true) - $inicio, 2);
     $tamano = @filesize($ruta_zip) ? (int) @filesize($ruta_zip) : 0;
     $tamano_legible = function_exists('size_format') ? size_format($tamano, 2) : ($tamano . ' B');
-    $ubicacion = ('fuera' === $dir_info['ubicacion']) ? 'fuera de la carpeta pública' : 'en uploads (protegida)';
+    $ubicacion = __('outside the public web root', 'vital-web');
 
-    vitalweb_backup_purgar_antiguas($opciones['retencion']);
+    if (!$omitir_purga) {
+        vitalweb_backup_purgar_antiguas($opciones['retencion'], $excluir_purga);
+    }
 
     $aviso_tamano = '';
     $limite_aviso = 2 * 1024 * 1024 * 1024;
@@ -579,6 +610,7 @@ function vitalweb_backup_sanitizar_ajustes($input) {
     });
     return $limpias;
 }
+
 /* ---- Handlers admin-post (crear / descargar / borrar / guardar ajustes) ---- */
 
 function vitalweb_backup_accion_guardar_ajustes() {
@@ -671,7 +703,6 @@ function vitalweb_backup_accion_borrar() {
     $real_file = realpath($ruta);
     if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && is_file($real_file)) {
         vitalweb_backup_borrar_archivo($real_file);
-        /* translators: %s: value. */
         /* translators: %s: backup filename. */
         vitalweb_backup_registrar_bitacora('amarillo', sprintf(__('Backup manually deleted: %s.', 'vital-web'), $nombre));
     }
