@@ -196,7 +196,7 @@ function rutinawp_render_pantalla() {
     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslash before sanitizing below.
     $metodo = isset($_SERVER['REQUEST_METHOD']) ? sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
     $ejecutar_ahora = isset($_POST['rutinawp_ejecutar_ahora']) ? absint($_POST['rutinawp_ejecutar_ahora']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified below; absint sanitizes the flag.
-    if ('POST' === $metodo && 1 === $ejecutar_ahora) {
+    if ('post' === $metodo && 1 === $ejecutar_ahora) {
         check_admin_referer('rutinawp_ejecutar_ahora', 'rutinawp_ejecutar_ahora_nonce');
         if (current_user_can('manage_options')) {
             rutinawp_ejecutar_comprobaciones();
@@ -525,7 +525,7 @@ function rutinawp_render_pantalla() {
                 </div>
 
                 <div class="vw-backup-card">
-                    /* translators: %s: value. */
+                    <?php /* translators: %s: value. */ ?>
                     <h3 class="vw-backup-card__title"><?php esc_html_e('Manual backup', 'rutinawp'); ?></h3>
                     <?php if ($externo) : ?>
                         <div class="vw-backup-notice vw-backup-notice--info">
