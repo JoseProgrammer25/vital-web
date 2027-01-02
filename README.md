@@ -8,7 +8,7 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 
 ## Qué hace
 
-- **Nueve comprobaciones**, ejecutadas bajo demanda con el botón *Revisar ahora* y automáticamente una vez al día con WP-Cron (la revisión diaria se programa siempre mientras el plugin esté activo; la comprobación de plugins abandonados solo consulta wordpress.org si activas el consentimiento para el envío de slugs):
+- **Nueve comprobaciones**, ejecutadas bajo demanda con el botón *Check now* y automáticamente una vez al día con WP-Cron (la revisión diaria se programa siempre mientras el plugin esté activo; la comprobación de plugins abandonados solo consulta wordpress.org si se activa su opción):
   - Núcleo de WordPress (actualizaciones mayores o pendientes más de 30 días).
   - Actualizaciones pendientes de plugins y temas.
   - Plugins activos potencialmente abandonados (solo si se activa la opción *Send active plugin slugs to wordpress.org*, desactivada por defecto): más de dos años sin publicación o «Tested up to» dos o más versiones mayores de WordPress atrás. Solo se envían los slugs de los plugins activos.
@@ -19,7 +19,7 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
   - Espacio en disco del volumen de WordPress (aviso por debajo del 20 % libre, problema por debajo del 10 %).
   - Número de cuentas con rol de administrador (aviso si hay más de dos).
 - **Bitácora propia**: cada comprobación guarda fecha, clave, estado, descripción de qué pasa y acción recomendada en la tabla `wp_rutinawp_bitacora` (con el prefijo del sitio). La pantalla separa las comprobaciones de la actividad operativa (copias y restauraciones).
-- **Pantalla de administración** propia en WordPress, con estado general, tarjetas por área, detalle de las últimas 3 pasadas (o hasta 20) y tabla de actividad reciente.
+- **Pantalla de administración** propia en WordPress, con estado general, tarjetas por área, detalle de las últimas 3 pasadas (o hasta 20) y tabla de actividad reciente. La interfaz del plugin está en inglés.
 - **Copias de seguridad completas** en un ZIP y **restauración** para entornos de prueba.
 - **Modo externo**: si otro plugin gestiona las copias, RutinaWP deja de programar y crear las suyas y solo comprueba que el plugin indicado esté activo.
 
@@ -39,8 +39,8 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 ## Uso
 
 1. Ve a **RutinaWP** en el menú de administración de WordPress.
-2. Pulsa **Revisar ahora** para ejecutar las comprobaciones al momento y registrar el resultado en la bitácora.
-3. En el apartado *Backups*, pulsa **Crear copia ahora** para generar una copia manual, o configura la frecuencia automática (desactivado, diaria, semanal, mensual o anual) y la retención (de 1 a 20 copias; por defecto, 5) y guarda los ajustes.
+2. Pulsa **Check now** para ejecutar las comprobaciones al momento y registrar el resultado en la bitácora.
+3. En el apartado *Backups* puedes crear una copia manual o configurar la frecuencia automática (desactivado, diaria, semanal, mensual o anual) y la retención (de 1 a 20 copias; por defecto, 5) y guardar los ajustes.
 4. Si usas otro plugin para las copias, marca *I use another plugin for backups* e indica su nombre: RutinaWP dejará de crear copias propias y comprobará que ese plugin esté activo.
 5. Si quieres la comprobación de plugins abandonados, marca *Send active plugin slugs to wordpress.org*: solo se envían los slugs de los plugins activos a wordpress.org y esa consulta se incluye en la revisión diaria (que siempre está programada, con o sin esta opción). Por defecto está desactivada.
 
@@ -71,7 +71,7 @@ Jose Antonio Becerra Morilla (GitHub: [JoseProgrammer25](https://github.com/Jose
 
 ### 1.0.0
 
-- Primera versión publicada en el directorio de WordPress.org.
+- Primera versión (enviada al directorio de WordPress.org, en revisión).
 - Nueve comprobaciones diarias de mantenimiento con estado, descripción y acción recomendada, registradas en una tabla propia.
 - Pantalla de administración con estado general, tarjetas por área, historial de comprobaciones y actividad reciente.
 - Copias completas (base de datos + `wp-content`) en ZIP, con retención configurable, creación manual y programada, descarga, borrado y restauración para entornos de prueba.
