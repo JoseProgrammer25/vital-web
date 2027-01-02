@@ -355,7 +355,8 @@ function rutinawp_comprobar_plugins_abandonados() {
 
         $tested = isset($info->tested) ? (string) $info->tested : '';
         if ('' !== $tested && ($indice_actual - rutinawp_indice_version_mayor($tested)) >= 2) {
-            $wp_atrasado[] = $slug . ' (probado hasta WP ' . $tested . ')';
+            /* translators: 1: plugin slug, 2: WordPress version tested up to. */
+            $wp_atrasado[] = sprintf(__('%1$s (tested up to WP %2$s)', 'rutinawp'), $slug, $tested);
         }
     }
 
@@ -437,7 +438,7 @@ function rutinawp_comprobar_errores_php() {
         update_option('rutinawp_log_size', $tamano_actual, false);
         return rutinawp_resultado(
             'verde',
-            'Primera lectura del registro de errores de PHP: se toma el tamaño actual como referencia, sin líneas nuevas desde una ejecución anterior.',
+            __('First read of the PHP error log: current size taken as the baseline, with no new lines from a previous run.', 'rutinawp'),
             __('Keep the hosting error log enabled so future checks only count lines added since then.', 'rutinawp')
         );
     }
@@ -485,7 +486,11 @@ function rutinawp_comprobar_errores_php() {
     if ($hay_fatal) {
         return rutinawp_resultado(
             'rojo',
-            sprintf('El registro de PHP añadió %d %s desde la última revisión, con al menos un error Fatal.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
+            sprintf(
+                /* translators: %d: number of new lines added to the PHP error log. */
+                _n('The PHP log added %d new line since the last check, with at least one Fatal error.', 'The PHP log added %d new lines since the last check, with at least one Fatal error.', $lineas, 'rutinawp'),
+                $lineas
+            ),
             __('Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur.', 'rutinawp')
         );
     }
@@ -493,7 +498,11 @@ function rutinawp_comprobar_errores_php() {
     if ($lineas > 20) {
         return rutinawp_resultado(
             'rojo',
-            sprintf('El registro de PHP añadió %d líneas nuevas desde la última revisión, por encima de 20 y sin errores Fatales.', $lineas),
+            sprintf(
+                /* translators: %d: number of new lines added to the PHP error log. */
+                __('The PHP log added %d new lines since the last check, exceeding 20 and with no Fatal errors.', 'rutinawp'),
+                $lineas
+            ),
             __('Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk.', 'rutinawp')
         );
     }
@@ -501,14 +510,18 @@ function rutinawp_comprobar_errores_php() {
     if ($lineas >= 1) {
         return rutinawp_resultado(
             'amarillo',
-            sprintf('El registro de PHP añadió %d %s desde la última revisión, sin errores Fatales.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
+            sprintf(
+                /* translators: %d: number of new lines added to the PHP error log. */
+                _n('The PHP log added %d new line since the last check, with no Fatal errors.', 'The PHP log added %d new lines since the last check, with no Fatal errors.', $lineas, 'rutinawp'),
+                $lineas
+            ),
             __('Review those warnings in the hosting error log and fix the cause before they accumulate; you do not need to enable WP_DEBUG.', 'rutinawp')
         );
     }
 
     return rutinawp_resultado(
         'verde',
-        'El registro de errores de PHP no añadió líneas nuevas desde la última revisión.',
+        __('The PHP error log added no new lines since the last check.', 'rutinawp'),
         __('Keep the hosting error log enabled and check it if the site starts failing.', 'rutinawp')
     );
 }
@@ -527,7 +540,7 @@ function rutinawp_comprobar_certificado_ssl() {
         return rutinawp_resultado(
             'no comprobable',
             __('Could not determine the site domain to check its SSL certificate.', 'rutinawp'),
-            'Confirme que la opción «Dirección del sitio» en Ajustes → Generales contiene la URL pública correcta y vuelva a ejecutar la revisión.'
+            __('Make sure the "Site Address (URL)" option under Settings > General contains the correct public URL and run the check again.', 'rutinawp')
         );
     }
 
@@ -809,7 +822,7 @@ function rutinawp_comprobar_espacio_disco() {
     if ($porcentaje < 10) {
         return rutinawp_resultado(
             'rojo',
-            $que_pasa . ' Menos del 10 % libre.',
+            $que_pasa . ' ' . __('Less than 10% free.', 'rutinawp'),
             __('Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases.', 'rutinawp')
         );
     }
@@ -817,7 +830,7 @@ function rutinawp_comprobar_espacio_disco() {
     if ($porcentaje < 20) {
         return rutinawp_resultado(
             'amarillo',
-            $que_pasa . ' Menos del 20 % libre.',
+            $que_pasa . ' ' . __('Less than 20% free.', 'rutinawp'),
             __('Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free.', 'rutinawp')
         );
     }

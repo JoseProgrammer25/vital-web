@@ -20,12 +20,12 @@ function rutinawp_estado_clase($estado) {
 function rutinawp_estado_etiqueta($estado) {
     $clase = rutinawp_estado_clase($estado);
     $etiquetas = array(
-        'ok' => 'En orden',
-        'aviso' => 'Aviso',
-        'problema' => 'Problema',
-        'desconocido' => 'No comprobable',
+        'ok' => __('OK', 'rutinawp'),
+        'aviso' => __('Warning', 'rutinawp'),
+        'problema' => __('Problem', 'rutinawp'),
+        'desconocido' => __('Not checkable', 'rutinawp'),
     );
-    return isset($etiquetas[$clase]) ? $etiquetas[$clase] : 'No comprobable';
+    return isset($etiquetas[$clase]) ? $etiquetas[$clase] : __('Not checkable', 'rutinawp');
 }
 
 function rutinawp_estado_general($filas) {
@@ -47,12 +47,12 @@ function rutinawp_estado_general($filas) {
 
 function rutinawp_estado_general_texto($clase) {
     $textos = array(
-        'ok' => 'Todo en orden',
-        'aviso' => 'Hay avisos',
-        'problema' => 'Hay problemas',
-        'desconocido' => 'Sin datos suficientes',
+        'ok' => __('All good', 'rutinawp'),
+        'aviso' => __('There are warnings', 'rutinawp'),
+        'problema' => __('There are problems', 'rutinawp'),
+        'desconocido' => __('Not enough data', 'rutinawp'),
     );
-    return isset($textos[$clase]) ? $textos[$clase] : 'Sin datos suficientes';
+    return isset($textos[$clase]) ? $textos[$clase] : __('Not enough data', 'rutinawp');
 }
 
 function rutinawp_icono_comprobacion($clave) {
@@ -106,7 +106,7 @@ function rutinawp_etiqueta_comprobacion($clave) {
     $legacy = array(
         'core' => __('WordPress core', 'rutinawp'),
         'plugins' => 'Plugins',
-        'themes' => 'Temas',
+        'themes' => __('Themes', 'rutinawp'),
     );
     if (isset($legacy[$clave])) {
         return $legacy[$clave];

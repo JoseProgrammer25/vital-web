@@ -490,7 +490,12 @@ function rutinawp_ejecutar_backup($excluir_purga = array(), $omitir_purga = fals
     $limite_aviso = 2 * 1024 * 1024 * 1024;
     $tamano_wpcontent = rutinawp_backup_dir_tamano(WP_CONTENT_DIR, $limite_aviso + 1);
     if ($tamano_wpcontent > $limite_aviso) {
-        $aviso_tamano = ' Aviso: wp-content supera 2 GB (' . (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B') . '); la copia puede tardar o fallar en hostings limitados.';
+        $tamano_texto = function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B';
+        $aviso_tamano = ' ' . sprintf(
+            /* translators: %s: wp-content folder size. */
+            __('Warning: wp-content exceeds 2 GB (%s); the backup may be slow or fail on limited hosting.', 'rutinawp'),
+            $tamano_texto
+        );
         /* translators: %s: wp-content folder size. */
         rutinawp_backup_registrar_bitacora('amarillo', sprintf(__('Size warning: wp-content exceeds 2 GB (%s). The backup may be slow or fail on this server. Attempting anyway.', 'rutinawp'), (function_exists('size_format') ? size_format($tamano_wpcontent, 2) : $tamano_wpcontent . ' B')));
     }
@@ -520,13 +525,13 @@ function rutinawp_backup_cron_intervalos($schedules) {
     if (!isset($schedules['vw_monthly'])) {
         $schedules['vw_monthly'] = array(
             'interval' => 30 * DAY_IN_SECONDS,
-            'display'  => 'Una vez al mes (RutinaWP)',
+            'display'  => __('Once a month (RutinaWP)', 'rutinawp'),
         );
     }
     if (!isset($schedules['vw_yearly'])) {
         $schedules['vw_yearly'] = array(
             'interval' => 365 * DAY_IN_SECONDS,
-            'display'  => 'Una vez al año (RutinaWP)',
+            'display'  => __('Once a year (RutinaWP)', 'rutinawp'),
         );
     }
     return $schedules;
@@ -676,7 +681,7 @@ function rutinawp_backup_accion_descargar() {
     check_admin_referer('rutinawp_backup_descargar_' . $nombre);
 
     if (!rutinawp_backup_es_nombre_valido($nombre)) {
-        wp_die('Archivo no válido.');
+        wp_die(esc_html__('Invalid backup file.', 'rutinawp'));
     }
     $dir_info = rutinawp_backup_directorio();
     if (is_wp_error($dir_info)) {
@@ -708,7 +713,7 @@ function rutinawp_backup_accion_borrar() {
     check_admin_referer('rutinawp_backup_borrar_' . $nombre);
 
     if (!rutinawp_backup_es_nombre_valido($nombre)) {
-        wp_die('Archivo no válido.');
+        wp_die(esc_html__('Invalid backup file.', 'rutinawp'));
     }
     $dir_info = rutinawp_backup_directorio();
     if (is_wp_error($dir_info)) {
@@ -737,7 +742,7 @@ function rutinawp_backup_comprobar_externo() {
         return null;
     }
     $nombre = trim((string) $opciones['externo_nombre']);
-    $nombre_mostrar = $nombre !== '' ? $nombre : 'el plugin indicado';
+    $nombre_mostrar = $nombre !== '' ? $nombre : __('the specified plugin', 'rutinawp');
 
     $activos = (array) get_option('active_plugins', array());
     $encontrado = false;

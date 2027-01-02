@@ -367,9 +367,10 @@ function rutinawp_restore_ejecutar_sql($ruta_sql) {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Replaying statements from a trusted backup SQL dump; cannot be parameterized.
         $resultado = $wpdb->query($sql);
         if (false === $resultado && !empty($wpdb->last_error)) {
-            $errores[] = 'Sentencia ' . $sentencias . ': ' . $wpdb->last_error;
+            /* translators: %d: SQL statement number. */
+            $errores[] = sprintf(__('Statement %d', 'rutinawp'), $sentencias) . ': ' . $wpdb->last_error;
             if (count($errores) >= 10) {
-                $errores[] = 'Se detiene el detalle tras 10 errores.';
+                $errores[] = __('Stopping error details after 10 errors.', 'rutinawp');
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-level SQL setting required for restore.
                 $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
                 /* translators: %s: SQL error details. */
@@ -562,7 +563,8 @@ function rutinawp_restaurar_backup($archivo) {
 
     $validacion = rutinawp_restore_validar_zip($ruta_zip);
     if (is_wp_error($validacion)) {
-        rutinawp_restore_registrar('rojo', 'Restauración abortada al validar "' . $nombre . '": ' . $validacion->get_error_message());
+        /* translators: 1: backup filename, 2: validation error message. */
+        rutinawp_restore_registrar('rojo', sprintf(__('Restore aborted while validating "%1$s": %2$s', 'rutinawp'), $nombre, $validacion->get_error_message()));
         return $validacion;
     }
 
@@ -574,8 +576,9 @@ function rutinawp_restaurar_backup($archivo) {
         rutinawp_restore_registrar('rojo', $msg);
         return new WP_Error('vw_restore_rescate', $msg);
     }
-    $rescate_nombre = is_array($rescate) && isset($rescate['archivo']) ? $rescate['archivo'] : '(desconocido)';
-    rutinawp_restore_registrar('amarillo', 'Copia de rescate creada antes de restaurar "' . $nombre . '": ' . $rescate_nombre . '.');
+    $rescate_nombre = is_array($rescate) && isset($rescate['archivo']) ? $rescate['archivo'] : __('(unknown)', 'rutinawp');
+    /* translators: 1: backup filename being restored, 2: rescue backup filename. */
+    rutinawp_restore_registrar('amarillo', sprintf(__('Rescue backup created before restoring "%1$s": %2$s.', 'rutinawp'), $nombre, $rescate_nombre));
 
     // c) restaurar base de datos
     $ruta_sql_tmp = rutinawp_restore_extraer_sql($ruta_zip, $validacion['sql_entry']);
@@ -643,9 +646,11 @@ function rutinawp_restaurar_backup($archivo) {
     $errores_muestra = array_slice($errores_lista, 0, 10);
     $detalle_fallos = '';
     if ($fallidos > 0) {
-        $detalle_fallos = ' Archivos con error (' . $fallidos . '): ' . implode(', ', $errores_muestra);
+        /* translators: 1: number of files with errors, 2: list of file paths with errors. */
+        $detalle_fallos = ' ' . sprintf(__('Files with errors (%1$d): %2$s', 'rutinawp'), $fallidos, implode(', ', $errores_muestra));
         if (count($errores_lista) > 10) {
-            $detalle_fallos .= ' ... (+' . (count($errores_lista) - 10) . ' más)';
+            /* translators: %d: number of additional files with errors not shown. */
+            $detalle_fallos .= ' ' . sprintf(__('... (+%d more)', 'rutinawp'), count($errores_lista) - 10);
         }
     }
 
@@ -664,7 +669,8 @@ function rutinawp_restaurar_backup($archivo) {
     if ($detalle_fallos !== '') {
         $msg .= $detalle_fallos;
     }
-    rutinawp_restore_registrar('amarillo', 'Copia de rescate creada antes de restaurar "' . $nombre . '": ' . $rescate_nombre . ' (registro restaurado tras importar BD).');
+    /* translators: 1: backup filename being restored, 2: rescue backup filename. */
+    rutinawp_restore_registrar('amarillo', sprintf(__('Rescue backup created before restoring "%1$s": %2$s (log restored after importing the database).', 'rutinawp'), $nombre, $rescate_nombre));
     rutinawp_restore_registrar($estado, $msg);
 
     if ($fallidos > 0) {
@@ -710,9 +716,11 @@ function rutinawp_backup_accion_restaurar() {
     $fallidos = isset($res['fallidos']) ? (int) $res['fallidos'] : 0;
     $omitidas = isset($res['omitidas']) ? (int) $res['omitidas'] : 0;
     $total = $copiados + $fallidos;
-    $resumen = 'BD OK (' . (isset($res['sentencias']) ? (int) $res['sentencias'] : 0) . ' sentencias, ' . $omitidas . ' omitidas). Archivos: ' . $copiados . '/' . $total . ' copiados';
+    /* translators: 1: executed SQL statements, 2: skipped SQL statements, 3: copied files, 4: total files. */
+    $resumen = sprintf(__('Database OK (%1$d statements, %2$d skipped). Files: %3$d/%4$d copied', 'rutinawp'), isset($res['sentencias']) ? (int) $res['sentencias'] : 0, $omitidas, $copiados, $total);
     if ($fallidos > 0) {
-        $resumen .= ', ' . $fallidos . ' fallaron';
+        /* translators: %d: number of files that failed to restore. */
+        $resumen .= sprintf(__(', %d failed', 'rutinawp'), $fallidos);
     }
     $url = add_query_arg(array('page' => 'rutinawp', 'vw_backup_msg' => ($fallidos > 0 ? 'restaurada_parcial' : 'restaurada'), 'vw_restore_sum' => rawurlencode($resumen)), admin_url('admin.php'));
     wp_safe_redirect($url);
