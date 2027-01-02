@@ -5,14 +5,11 @@ if (!defined('ABSPATH')) {
 }
 
 function rutinawp_programar_cron() {
-    if (!rutinawp_abandonados_optin_activo()) {
-        wp_clear_scheduled_hook('rutinawp_cron_diario');
-        return;
-    }
     if (!wp_next_scheduled('rutinawp_cron_diario')) {
         wp_schedule_event(time() + 300, 'daily', 'rutinawp_cron_diario');
     }
 }
+add_action('init', 'rutinawp_programar_cron');
 
 function rutinawp_ejecutar_comprobaciones() {
     if (function_exists('rutinawp_registrar_comprobaciones_en_bitacora')) {

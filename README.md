@@ -8,7 +8,7 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 
 ## Qué hace
 
-- **Nueve comprobaciones**, ejecutadas bajo demanda con el botón *Revisar ahora* y automáticamente con WP-Cron solo si se activa el consentimiento para el envío de slugs a wordpress.org:
+- **Nueve comprobaciones**, ejecutadas bajo demanda con el botón *Revisar ahora* y automáticamente una vez al día con WP-Cron (la revisión diaria se programa siempre mientras el plugin esté activo; la comprobación de plugins abandonados solo consulta wordpress.org si activas el consentimiento para el envío de slugs):
   - Núcleo de WordPress (actualizaciones mayores o pendientes más de 30 días).
   - Actualizaciones pendientes de plugins y temas.
   - Plugins activos potencialmente abandonados (solo si se activa la opción *Send active plugin slugs to wordpress.org*, desactivada por defecto): más de dos años sin publicación o «Tested up to» dos o más versiones mayores de WordPress atrás. Solo se envían los slugs de los plugins activos.
@@ -33,7 +33,7 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 ## Instalación
 
 1. Descarga o clona este repositorio en `wp-content/plugins/rutinawp/`, o instala el plugin desde la pantalla *Plugins* de WordPress.
-2. Activa **RutinaWP** desde el menú *Plugins*. Al activarse se crea la tabla de bitácora sin contactar servidores externos; la comprobación diaria con WP-Cron solo se programa si activas el consentimiento para enviar slugs a wordpress.org.
+2. Activa **RutinaWP** desde el menú *Plugins*. Al activarse se crea la tabla de bitácora y se programa la comprobación diaria con WP-Cron, sin contactar servidores externos; el consentimiento para enviar slugs a wordpress.org solo afecta a la comprobación de plugins abandonados.
 3. Abre **RutinaWP** en el menú de administración para ver el estado, ejecutar comprobaciones y configurar las copias.
 
 ## Uso
@@ -42,7 +42,7 @@ Bitácora diaria de mantenimiento para WordPress: revisa el estado del sitio, ap
 2. Pulsa **Revisar ahora** para ejecutar las comprobaciones al momento y registrar el resultado en la bitácora.
 3. En el apartado *Backups*, pulsa **Crear copia ahora** para generar una copia manual, o configura la frecuencia automática (desactivado, diaria, semanal, mensual o anual) y la retención (de 1 a 20 copias; por defecto, 5) y guarda los ajustes.
 4. Si usas otro plugin para las copias, marca *I use another plugin for backups* e indica su nombre: RutinaWP dejará de crear copias propias y comprobará que ese plugin esté activo.
-5. Si quieres la comprobación de plugins abandonados, marca *Send active plugin slugs to wordpress.org*: solo se envían los slugs de los plugins activos y se programa la revisión diaria. Por defecto está desactivada.
+5. Si quieres la comprobación de plugins abandonados, marca *Send active plugin slugs to wordpress.org*: solo se envían los slugs de los plugins activos a wordpress.org y esa consulta se incluye en la revisión diaria (que siempre está programada, con o sin esta opción). Por defecto está desactivada.
 
 ### Qué incluyen las copias y dónde se guardan
 

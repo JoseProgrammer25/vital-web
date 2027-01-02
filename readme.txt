@@ -46,13 +46,13 @@ Each check stores a status (OK, Warning, Problem, or Not checkable), a descripti
 1. Install RutinaWP from the "Plugins" screen in WordPress, or upload the `rutinawp` folder to `/wp-content/plugins/`.
 2. Activate the plugin through the "Plugins" menu. Activation creates the log table and does not contact external servers.
 3. Open "RutinaWP" in the admin menu to review the status screen, run "Check now", and configure backups.
-4. In the Backups section, choose a frequency and retention for automatic backups, or enable external backup mode if another plugin handles backups. The daily WP-Cron check is only scheduled if you opt in to sending active plugin slugs to wordpress.org.
+4. In the Backups section, choose a frequency and retention for automatic backups, or enable external backup mode if another plugin handles backups. The daily WP-Cron check is scheduled automatically on activation and runs every day while the plugin is active; the opt-in setting only controls whether active plugin slugs are sent to wordpress.org during that check.
 
 == Frequently Asked Questions ==
 
 = When do checks run? =
 
-Once a day via WP-Cron only when the opt-in setting for abandoned plugins is enabled, and on demand when you click "Check now" on the RutinaWP screen.
+Once a day via WP-Cron (always scheduled while the plugin is active, independently of the abandoned-plugins opt-in setting), and on demand when you click "Check now" on the RutinaWP screen.
 
 = Where are the results stored? =
 
@@ -68,7 +68,7 @@ Restore is intended for test environments. It first creates a rescue backup, the
 
 = What data is sent to wordpress.org? =
 
-Nothing by default. Only if you enable "Send active plugin slugs to wordpress.org" on the plugin screen, the folder slugs of your active plugins are sent to wordpress.org to check for abandoned plugins. No site URL, keys, passwords, or other data are sent, and the daily WP-Cron check is only scheduled while this option is active.
+Nothing by default. Only if you enable "Send active plugin slugs to wordpress.org" on the plugin screen, one request per active plugin with its folder slug is sent to wordpress.org to check for abandoned plugins (WordPress core also adds standard locale and WordPress version parameters and includes the site URL in the `User-Agent` header, as detailed in External Services; no passwords, keys, or content are sent). The daily WP-Cron check is always scheduled while the plugin is active and simply skips querying wordpress.org when this option is disabled.
 
 = Can I use my existing backup plugin? =
 

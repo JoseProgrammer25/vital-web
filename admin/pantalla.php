@@ -302,6 +302,12 @@ function rutinawp_render_pantalla() {
                         <?php /* translators: %s: date and time of the last check. */ ?>
                         <span class="vw-muted"><?php echo esc_html(sprintf(__('Last check: %s', 'rutinawp'), rutinawp_formatear_fecha_local($ultima_pasada['ejecutado_en']))); ?></span>
                     <?php endif; ?>
+                    <?php $proxima_revision = wp_next_scheduled('rutinawp_cron_diario'); ?>
+                    <?php if ($proxima_revision) : ?>
+                        <br>
+                        <?php /* translators: %s: date and time of the next scheduled check. */ ?>
+                        <span class="vw-muted"><?php echo esc_html(sprintf(__('Next check: %s', 'rutinawp'), rutinawp_formatear_timestamp($proxima_revision))); ?></span>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -524,7 +530,7 @@ function rutinawp_render_pantalla() {
                             <input type="checkbox" name="rutinawp_backup[abandonados_optin]" value="1" <?php checked(!empty($opciones['abandonados_optin']), true); ?>>
                             <span><?php esc_html_e('Send active plugin slugs to wordpress.org', 'rutinawp'); ?></span>
                         </label>
-                        <span class="vw-field__help"><?php esc_html_e('Only the folder slugs of active plugins are sent to wordpress.org to check for abandoned plugins. No site URL, keys, passwords, or other data are sent. Disabled by default; enabling this schedules the daily check.', 'rutinawp'); ?></span>
+                        <span class="vw-field__help"><?php esc_html_e('Only the folder slugs of active plugins are sent to wordpress.org to check for abandoned plugins (WordPress core also sends standard locale and version parameters, as detailed in the readme). Disabled by default. The daily check runs via WP-Cron whether or not this option is enabled.', 'rutinawp'); ?></span>
 
                         <p class="vw-backup-actions">
                             <button type="submit" class="button button-primary"><?php esc_html_e('Save settings', 'rutinawp'); ?></button>
