@@ -496,7 +496,7 @@ function rutinawp_render_pantalla() {
                                 <?php endforeach; ?>
                             </select>
                             <?php if ($externo) : ?>
-                                /* translators: %s: value. */
+                                <?php /* translators: %s: value. */ ?>
                                 <span class="vw-field__help"><?php esc_html_e('Disabled because you use an external plugin.', 'rutinawp'); ?></span>
                             <?php elseif ($prox) : ?>
                                 <?php /* translators: %s: date and time of the next automatic backup. */ ?>
