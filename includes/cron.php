@@ -4,25 +4,26 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function vital_web_programar_cron() {
-    if (!wp_next_scheduled('vitalweb_cron_diario')) {
-        wp_schedule_event(time() + 300, 'daily', 'vitalweb_cron_diario');
+function rutinawp_programar_cron() {
+    if (!wp_next_scheduled('rutinawp_cron_diario')) {
+        wp_schedule_event(time() + 300, 'daily', 'rutinawp_cron_diario');
     }
 }
+add_action('init', 'rutinawp_programar_cron');
 
-function vital_web_ejecutar_comprobaciones() {
-    if (function_exists('vital_web_registrar_comprobaciones_en_bitacora')) {
-        vital_web_registrar_comprobaciones_en_bitacora();
+function rutinawp_ejecutar_comprobaciones() {
+    if (function_exists('rutinawp_registrar_comprobaciones_en_bitacora')) {
+        rutinawp_registrar_comprobaciones_en_bitacora();
         return;
     }
 
-    $counts = vital_web_get_update_counts();
+    $counts = rutinawp_get_update_counts();
     $ejecutado_en = current_time('mysql');
 
     $elementos = array(
-        'core'    => __('WordPress core', 'vital-web'),
-        'plugins' => __('Plugins', 'vital-web'),
-        'themes'  => __('Themes', 'vital-web'),
+        'core'    => __('WordPress core', 'rutinawp'),
+        'plugins' => __('Plugins', 'rutinawp'),
+        'themes'  => __('Themes', 'rutinawp'),
     );
 
     foreach ($elementos as $clave => $etiqueta) {
@@ -32,7 +33,7 @@ function vital_web_ejecutar_comprobaciones() {
             $estado = 'aviso';
             $mensaje = sprintf(
                 /* translators: 1: element name, 2: number of pending updates */
-                _n('%1$s: %2$d pending update.', '%1$s: %2$d pending updates.', $pendientes, 'vital-web'),
+                _n('%1$s: %2$d pending update.', '%1$s: %2$d pending updates.', $pendientes, 'rutinawp'),
                 $etiqueta,
                 $pendientes
             );
@@ -40,13 +41,13 @@ function vital_web_ejecutar_comprobaciones() {
             $estado = 'ok';
             $mensaje = sprintf(
                 /* translators: %s: element name */
-                __('%s: no pending updates.', 'vital-web'),
+                __('%s: no pending updates.', 'rutinawp'),
                 $etiqueta
             );
         }
 
-        vital_web_bitacora_insertar($clave, $estado, $mensaje, $ejecutado_en);
+        rutinawp_bitacora_insertar($clave, $estado, $mensaje, $ejecutado_en);
     }
 }
 
-add_action('vitalweb_cron_diario', 'vital_web_ejecutar_comprobaciones');
+add_action('rutinawp_cron_diario', 'rutinawp_ejecutar_comprobaciones');
