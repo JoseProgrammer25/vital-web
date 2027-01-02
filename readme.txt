@@ -78,6 +78,22 @@ Yes. Enable "I use another plugin for backups" and enter its name in the Backups
 
 Uninstalling the plugin deletes the `wp_rutinawp_bitacora` log table (with your table prefix), its stored options in `wp_options`, its scheduled WP-Cron hooks, and the `wp-content/rutinawp-backups/` folder including the backups and temporary SQL files stored inside it. Nothing outside that folder is removed.
 
+== External Services ==
+
+This plugin connects to one external service, the WordPress.org Plugin Directory API, and only when you explicitly opt in. It does not use any other third-party external service.
+
+= WordPress.org Plugin Directory API =
+
+* Service provider: WordPress.org (Automattic Inc.), service information at https://wordpress.org/plugins/
+* Service URL: https://api.wordpress.org/plugins/info/1.2/ (queried via the WordPress core `plugins_api()` function with action `plugin_information`; see https://developer.wordpress.org/reference/functions/plugins_api/ )
+* When it connects: only when you enable the opt-in setting "Send active plugin slugs to wordpress.org" on the RutinaWP screen (disabled by default). While enabled, it runs on "Check now" and on the daily WP-Cron check, at most once per day because results are cached for the day in the local `rutinawp_abandonados_cache` option. With the option disabled, RutinaWP makes no requests to this service.
+* What RutinaWP sends: one `plugin_information` query per active plugin containing only that plugin's folder `slug` and requesting only the `last_updated` and `tested` fields, used to check its last publication date and its "Tested up to" WordPress version.
+* Data added by WordPress core and standard HTTP: WordPress core `plugins_api()` automatically adds `request[locale]` (user locale) and `request[wp_version]` (major.minor WordPress version) to the query and sends the standard header `User-Agent: WordPress/VERSION; SITE_URL` (built with `home_url()`), just like WordPress's own plugin screens. As with any internet connection, wordpress.org servers also receive the public IP address your server connects from. RutinaWP itself does not send post content, user accounts, passwords, authentication keys, or salts.
+* What is received back: public plugin directory metadata (last updated date and tested WordPress version) for each queried slug, stored only in the local option `rutinawp_abandonados_cache` and displayed on the plugin screen and in the checks log.
+* Privacy policy: https://wordpress.org/about/privacy/
+
+Additionally, the SSL certificate check opens a direct TLS connection on port 443 to your own site's domain (not to an external third-party service) to read the validity dates of the site's own certificate.
+
 == Changelog ==
 
 = 1.0.0 =
