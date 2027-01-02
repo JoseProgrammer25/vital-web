@@ -4,21 +4,21 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function vital_web_registrar_opciones() {
+function rutinawp_registrar_opciones() {
     $opciones = array(
-        'vital_web_vistas_actualizaciones' => array(),
-        'vital_web_log_size'               => -1,
-        'vital_web_abandonados_cache'      => array(),
-        'vital_web_ssl_caducidad'          => 0,
+        'rutinawp_vistas_actualizaciones' => array(),
+        'rutinawp_log_size'               => -1,
+        'rutinawp_abandonados_cache'      => array(),
+        'rutinawp_ssl_caducidad'          => 0,
     );
 
     foreach ($opciones as $clave => $valor) {
         add_option($clave, $valor, '', false);
     }
 }
-add_action('init', 'vital_web_registrar_opciones');
+add_action('init', 'rutinawp_registrar_opciones');
 
-function vital_web_cargar_admin($archivo) {
+function rutinawp_cargar_admin($archivo) {
     $ruta = ABSPATH . 'wp-admin/includes/' . $archivo;
     if (file_exists($ruta)) {
         require_once $ruta;
@@ -27,7 +27,7 @@ function vital_web_cargar_admin($archivo) {
     return false;
 }
 
-function vital_web_resultado($estado, $que_pasa, $que_tocar) {
+function rutinawp_resultado($estado, $que_pasa, $que_tocar) {
     return array(
         'estado'    => $estado,
         'que_pasa'  => $que_pasa,
@@ -35,7 +35,7 @@ function vital_web_resultado($estado, $que_pasa, $que_tocar) {
     );
 }
 
-function vital_web_dias_desde($marca) {
+function rutinawp_dias_desde($marca) {
     $marca = (int) $marca;
     if ($marca <= 0) {
         return 0;
@@ -43,15 +43,15 @@ function vital_web_dias_desde($marca) {
     return max(0, (int) floor((time() - $marca) / DAY_IN_SECONDS));
 }
 
-function vital_web_dias_hasta($marca) {
+function rutinawp_dias_hasta($marca) {
     return (int) floor(((int) $marca - time()) / DAY_IN_SECONDS);
 }
 
-function vital_web_fecha_legible($marca) {
+function rutinawp_fecha_legible($marca) {
     return gmdate('d/m/Y', (int) $marca);
 }
 
-function vital_web_bytes_legibles($bytes) {
+function rutinawp_bytes_legibles($bytes) {
     $unidades = array('B', 'KB', 'MB', 'GB', 'TB');
     $valor = (float) $bytes;
     $indice = 0;
@@ -62,7 +62,7 @@ function vital_web_bytes_legibles($bytes) {
     return number_format($valor, 1, ',', '.') . ' ' . $unidades[$indice];
 }
 
-function vital_web_partes_version($version) {
+function rutinawp_partes_version($version) {
     $partes = explode('.', (string) $version);
     return array(
         isset($partes[0]) ? (int) $partes[0] : 0,
@@ -71,13 +71,13 @@ function vital_web_partes_version($version) {
     );
 }
 
-function vital_web_indice_version_mayor($version) {
-    $partes = vital_web_partes_version($version);
+function rutinawp_indice_version_mayor($version) {
+    $partes = rutinawp_partes_version($version);
     return $partes[0] * 100 + $partes[1];
 }
 
-function vital_web_actualizar_vistas($claves, $prefijos) {
-    $vistas = get_option('vital_web_vistas_actualizaciones', array());
+function rutinawp_actualizar_vistas($claves, $prefijos) {
+    $vistas = get_option('rutinawp_vistas_actualizaciones', array());
     if (!is_array($vistas)) {
         $vistas = array();
     }
@@ -103,20 +103,20 @@ function vital_web_actualizar_vistas($claves, $prefijos) {
         }
     }
 
-    update_option('vital_web_vistas_actualizaciones', $vistas, false);
+    update_option('rutinawp_vistas_actualizaciones', $vistas, false);
 
     return $primera;
 }
 
-function vital_web_comprobar_wordpress() {
+function rutinawp_comprobar_wordpress() {
     if (!function_exists('get_core_updates')) {
-        vital_web_cargar_admin('update.php');
+        rutinawp_cargar_admin('update.php');
     }
     if (!function_exists('get_core_updates')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the WordPress core because update information is not available.', 'vital-web'),
-            __('Check Dashboard -> Updates manually to see if a new WordPress version is available and apply it after making a full backup.', 'vital-web')
+            __('Could not check the WordPress core because update information is not available.', 'rutinawp'),
+            __('Check Dashboard -> Updates manually to see if a new WordPress version is available and apply it after making a full backup.', 'rutinawp')
         );
     }
 
@@ -136,60 +136,60 @@ function vital_web_comprobar_wordpress() {
     $version_actual = function_exists('get_bloginfo') ? (string) get_bloginfo('version') : '';
 
     if (null === $pendiente) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'verde',
             /* translators: %s: value. */
-            sprintf(__('WordPress is on version %s and has no pending updates.', 'vital-web'), $version_actual),
-            __('Keep automatic core updates enabled and review this row on each log run.', 'vital-web')
+            sprintf(__('WordPress is on version %s and has no pending updates.', 'rutinawp'), $version_actual),
+            __('Keep automatic core updates enabled and review this row on each log run.', 'rutinawp')
         );
     }
 
     $version_nueva = (string) $pendiente->version;
-    $primera = vital_web_actualizar_vistas(array('core:' . $version_nueva), array('core:'));
-    $dias = vital_web_dias_desde($primera['core:' . $version_nueva]);
+    $primera = rutinawp_actualizar_vistas(array('core:' . $version_nueva), array('core:'));
+    $dias = rutinawp_dias_desde($primera['core:' . $version_nueva]);
 
-    $actual = vital_web_partes_version($version_actual);
-    $nueva = vital_web_partes_version($version_nueva);
+    $actual = rutinawp_partes_version($version_actual);
+    $nueva = rutinawp_partes_version($version_nueva);
     $es_mayor = ($nueva[0] !== $actual[0] || $nueva[1] !== $actual[1]);
 
     $que_pasa = sprintf(
         /* translators: %1$s: value; %2$s: value; %3$s: value; %4$d: number; %5$s: value. */
-        __('WordPress %1$s has a pending update to %2$s (%3$s), first seen %4$d %5$s ago.', 'vital-web'),
+        __('WordPress %1$s has a pending update to %2$s (%3$s), first seen %4$d %5$s ago.', 'rutinawp'),
         $version_actual,
         $version_nueva,
-        $es_mayor ? __('major version', 'vital-web') : __('maintenance release', 'vital-web'),
+        $es_mayor ? __('major version', 'rutinawp') : __('maintenance release', 'rutinawp'),
         $dias,
-        _n('day', 'days', $dias, 'vital-web')
+        _n('day', 'days', $dias, 'rutinawp')
     );
 
     if ($es_mayor || $dias > 30) {
-        $motivo = $es_mayor ? __('it is a major version change', 'vital-web') : __('it has been pending for more than 30 days', 'vital-web');
+        $motivo = $es_mayor ? __('it is a major version change', 'rutinawp') : __('it has been pending for more than 30 days', 'rutinawp');
         /* translators: %s: reason for the pending core update. */
-        $que_pasa .= ' ' . sprintf(__('Reason: %s.', 'vital-web'), $motivo);
-        return vital_web_resultado(
+        $que_pasa .= ' ' . sprintf(__('Reason: %s.', 'rutinawp'), $motivo);
+        return rutinawp_resultado(
             'rojo',
             $que_pasa,
             /* translators: %s: value. */
-            sprintf(__('Make a full backup of files and database, check plugin and theme compatibility with %s, then update core; if unsure, test on a staging copy first and verify the site afterwards.', 'vital-web'), $version_nueva)
+            sprintf(__('Make a full backup of files and database, check plugin and theme compatibility with %s, then update core; if unsure, test on a staging copy first and verify the site afterwards.', 'rutinawp'), $version_nueva)
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'amarillo',
         $que_pasa,
-        __('Make a full backup and update core from Dashboard -> Updates; then verify the site and forms still work.', 'vital-web')
+        __('Make a full backup and update core from Dashboard -> Updates; then verify the site and forms still work.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_plugins_temas() {
+function rutinawp_comprobar_plugins_temas() {
     if (!function_exists('get_plugin_updates') || !function_exists('get_theme_updates')) {
-        vital_web_cargar_admin('update.php');
+        rutinawp_cargar_admin('update.php');
     }
     if (!function_exists('get_plugin_updates') || !function_exists('get_theme_updates')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check plugin and theme status because update information is not available.', 'vital-web'),
-            __('Check Dashboard -> Updates manually for pending plugins and themes, make a backup before updating, and verify the site after each update.', 'vital-web')
+            __('Could not check plugin and theme status because update information is not available.', 'rutinawp'),
+            __('Check Dashboard -> Updates manually for pending plugins and themes, make a backup before updating, and verify the site after each update.', 'rutinawp')
         );
     }
 
@@ -225,21 +225,21 @@ function vital_web_comprobar_plugins_temas() {
         }
     }
 
-    $primera = vital_web_actualizar_vistas(array_keys($pendientes), array('plugin:', 'theme:'));
+    $primera = rutinawp_actualizar_vistas(array_keys($pendientes), array('plugin:', 'theme:'));
     $total = count($pendientes);
 
     if (0 === $total) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'verde',
-            __('There are no pending plugin or theme updates.', 'vital-web'),
-            __('Keep automatic updates enabled and review changelogs before applying non-automatic updates.', 'vital-web')
+            __('There are no pending plugin or theme updates.', 'rutinawp'),
+            __('Keep automatic updates enabled and review changelogs before applying non-automatic updates.', 'rutinawp')
         );
     }
 
     $mas_antigua = '';
     $dias_max = 0;
     foreach ($pendientes as $clave => $datos) {
-        $dias = vital_web_dias_desde($primera[$clave]);
+        $dias = rutinawp_dias_desde($primera[$clave]);
         if ($dias > $dias_max) {
             $dias_max = $dias;
             $mas_antigua = $datos['nombre'];
@@ -248,31 +248,39 @@ function vital_web_comprobar_plugins_temas() {
 
     $que_pasa = sprintf(
             /* translators: %1$d: number; %2$s: value; %3$d: number; %4$s: value; %5$s: value. */
-            _n('%1$d pending update (%2$s), first seen %3$d %4$s ago%5$s.', '%1$d pending updates (%2$s), first seen %3$d %4$s ago%5$s.', $total, 'vital-web'),
+            _n('%1$d pending update (%2$s), first seen %3$d %4$s ago%5$s.', '%1$d pending updates (%2$s), first seen %3$d %4$s ago%5$s.', $total, 'rutinawp'),
             $total,
             $mas_antigua,
             $dias_max,
-            _n('day', 'days', $dias_max, 'vital-web'),
-            0 === $dias_max ? __(' (just detected)', 'vital-web') : ''
+            _n('day', 'days', $dias_max, 'rutinawp'),
+            0 === $dias_max ? __(' (just detected)', 'rutinawp') : ''
         );
 
     if ($total >= 4 || $dias_max > 60) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             $que_pasa,
-            __('Review each changelog, make a full backup, and update plugins/themes one by one verifying the site after each; prioritize the ones pending the longest.', 'vital-web')
+            __('Review each changelog, make a full backup, and update plugins/themes one by one verifying the site after each; prioritize the ones pending the longest.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'amarillo',
         $que_pasa,
-        __('Review each pending changelog, make a full backup, and apply updates from Dashboard -> Updates, verifying the site when done.', 'vital-web')
+        __('Review each pending changelog, make a full backup, and apply updates from Dashboard -> Updates, verifying the site when done.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_plugins_abandonados() {
-    $clave_cache = 'vital_web_abandonados_cache';
+function rutinawp_comprobar_plugins_abandonados() {
+    if (!rutinawp_abandonados_optin_activo()) {
+        return rutinawp_resultado(
+            'no comprobable',
+            __('Abandoned plugin check is disabled: no active plugin slugs are sent to wordpress.org.', 'rutinawp'),
+            __('Enable the consent option on the RutinaWP screen if you want active plugin slugs to be sent to wordpress.org for this check.', 'rutinawp')
+        );
+    }
+
+    $clave_cache = 'rutinawp_abandonados_cache';
     $hoy = gmdate('Y-m-d');
     $cache = get_option($clave_cache, array());
 
@@ -281,17 +289,17 @@ function vital_web_comprobar_plugins_abandonados() {
     }
 
     if (!function_exists('plugins_api')) {
-        vital_web_cargar_admin('plugin-install.php');
+        rutinawp_cargar_admin('plugin-install.php');
     }
     if (!function_exists('plugins_api')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not query the plugin directory because PHP does not allow plugins_api.', 'vital-web'),
-            __('Manually check in Plugins -> Add New or on wordpress.org the last-updated date and "Tested up to" value for each active plugin, and replace those without maintenance.', 'vital-web')
+            __('Could not query the plugin directory because PHP does not allow plugins_api.', 'rutinawp'),
+            __('Manually check in Plugins -> Add New or on wordpress.org the last-updated date and "Tested up to" value for each active plugin, and replace those without maintenance.', 'rutinawp')
         );
     }
     if (!function_exists('get_plugins')) {
-        vital_web_cargar_admin('plugin.php');
+        rutinawp_cargar_admin('plugin.php');
     }
 
     $activos = get_option('active_plugins', array());
@@ -314,10 +322,10 @@ function vital_web_comprobar_plugins_abandonados() {
     }
 
     if (empty($slugs)) {
-        $resultado = vital_web_resultado(
+        $resultado = rutinawp_resultado(
             'verde',
-            __('There are no active plugins that may be abandoned.', 'vital-web'),
-            __('If you install new plugins, check their last published date and compatibility with your WordPress version first, and keep regular backups.', 'vital-web')
+            __('There are no active plugins that may be abandoned.', 'rutinawp'),
+            __('If you install new plugins, check their last published date and compatibility with your WordPress version first, and keep regular backups.', 'rutinawp')
         );
         update_option($clave_cache, array('dia' => $hoy, 'senales' => array(), 'resultado' => $resultado), false);
         return $resultado;
@@ -326,7 +334,7 @@ function vital_web_comprobar_plugins_abandonados() {
     $sin_publicacion = array();
     $wp_atrasado = array();
     $consultados = 0;
-    $indice_actual = vital_web_indice_version_mayor(get_bloginfo('version'));
+    $indice_actual = rutinawp_indice_version_mayor(get_bloginfo('version'));
 
     foreach ($slugs as $slug) {
         $info = plugins_api('plugin_information', array(
@@ -342,11 +350,11 @@ function vital_web_comprobar_plugins_abandonados() {
         $ultima = isset($info->last_updated) ? strtotime((string) $info->last_updated) : false;
         if (false !== $ultima && (time() - $ultima) > 2 * 365 * DAY_IN_SECONDS) {
             /* translators: %s: value. */
-            $sin_publicacion[] = $slug . ' (' . sprintf(__('last published %s', 'vital-web'), vital_web_fecha_legible($ultima)) . ')';
+            $sin_publicacion[] = $slug . ' (' . sprintf(__('last published %s', 'rutinawp'), rutinawp_fecha_legible($ultima)) . ')';
         }
 
         $tested = isset($info->tested) ? (string) $info->tested : '';
-        if ('' !== $tested && ($indice_actual - vital_web_indice_version_mayor($tested)) >= 2) {
+        if ('' !== $tested && ($indice_actual - rutinawp_indice_version_mayor($tested)) >= 2) {
             $wp_atrasado[] = $slug . ' (probado hasta WP ' . $tested . ')';
         }
     }
@@ -357,33 +365,33 @@ function vital_web_comprobar_plugins_abandonados() {
     );
 
     if (0 === $consultados) {
-        $resultado = vital_web_resultado(
+        $resultado = rutinawp_resultado(
             'no comprobable',
             /* translators: %d: number. */
-            sprintf(__('Could not query the WordPress directory for the %d active plugins.', 'vital-web'), count($slugs)),
-            __('Check the connection to wordpress.org and that PHP allows network requests; in the meantime manually review each active plugin.', 'vital-web')
+            sprintf(__('Could not query the WordPress directory for the %d active plugins.', 'rutinawp'), count($slugs)),
+            __('Check the connection to wordpress.org and that PHP allows network requests; in the meantime manually review each active plugin.', 'rutinawp')
         );
     } elseif (empty($sin_publicacion) && empty($wp_atrasado)) {
-        $resultado = vital_web_resultado(
+        $resultado = rutinawp_resultado(
             'verde',
             /* translators: %d: number. */
-            sprintf(__('Of the %d active plugins checked, none has gone more than two years without an update or is two major WordPress versions behind.', 'vital-web'), $consultados),
-            __('Keep reviewing plugin updates and replace any plugin whose author stops maintaining it.', 'vital-web')
+            sprintf(__('Of the %d active plugins checked, none has gone more than two years without an update or is two major WordPress versions behind.', 'rutinawp'), $consultados),
+            __('Keep reviewing plugin updates and replace any plugin whose author stops maintaining it.', 'rutinawp')
         );
     } else {
         $partes = array();
         if (!empty($sin_publicacion)) {
-            $partes[] = __('no publication for more than two years: ', 'vital-web') . implode(', ', $sin_publicacion);
+            $partes[] = __('no publication for more than two years: ', 'rutinawp') . implode(', ', $sin_publicacion);
         }
         if (!empty($wp_atrasado)) {
-            $partes[] = __('two or more major WordPress versions behind: ', 'vital-web') . implode(', ', $wp_atrasado);
+            $partes[] = __('two or more major WordPress versions behind: ', 'rutinawp') . implode(', ', $wp_atrasado);
         }
 
-        $resultado = vital_web_resultado(
+        $resultado = rutinawp_resultado(
             'rojo',
             /* translators: %1$d: number; %2$s: value. */
-            sprintf(__('Abandonment signals detected among %1$d active plugins: %2$s.', 'vital-web'), $consultados, implode('; ', $partes)),
-            __('For each flagged plugin, find a maintained alternative or deactivate and remove it after making a backup; confirm it is not essential first and test the site after the change.', 'vital-web')
+            sprintf(__('Abandonment signals detected among %1$d active plugins: %2$s.', 'rutinawp'), $consultados, implode('; ', $partes)),
+            __('For each flagged plugin, find a maintained alternative or deactivate and remove it after making a backup; confirm it is not essential first and test the site after the change.', 'rutinawp')
         );
     }
 
@@ -392,12 +400,12 @@ function vital_web_comprobar_plugins_abandonados() {
     return $resultado;
 }
 
-function vital_web_comprobar_errores_php() {
+function rutinawp_comprobar_errores_php() {
     if (!function_exists('fopen') || !function_exists('fseek') || !function_exists('fread') || !function_exists('fclose') || !function_exists('filesize')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the PHP error log because file-reading functions are disabled.', 'vital-web'),
-            __('Enable fopen, fseek, fread, filesize, and fclose on the hosting, or manually review the PHP error log from the server panel.', 'vital-web')
+            __('Could not check the PHP error log because file-reading functions are disabled.', 'rutinawp'),
+            __('Enable fopen, fseek, fread, filesize, and fclose on the hosting, or manually review the PHP error log from the server panel.', 'rutinawp')
         );
     }
 
@@ -407,30 +415,30 @@ function vital_web_comprobar_errores_php() {
     }
 
     if ('' === $archivo || !file_exists($archivo) || !is_file($archivo) || !is_readable($archivo)) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the PHP error log: logging is off, the file does not exist, or it is not readable.', 'vital-web'),
-            __('Enable PHP error logging in the hosting panel using the error_log directive and make sure the file is readable so the next check only counts new errors.', 'vital-web')
+            __('Could not check the PHP error log: logging is off, the file does not exist, or it is not readable.', 'rutinawp'),
+            __('Enable PHP error logging in the hosting panel using the error_log directive and make sure the file is readable so the next check only counts new errors.', 'rutinawp')
         );
     }
 
     $tamano_actual = @filesize($archivo);
     if (false === $tamano_actual) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the PHP error log because its size could not be determined.', 'vital-web'),
-            __('Check the log file permissions on the hosting and run the check again when it is readable.', 'vital-web')
+            __('Could not check the PHP error log because its size could not be determined.', 'rutinawp'),
+            __('Check the log file permissions on the hosting and run the check again when it is readable.', 'rutinawp')
         );
     }
     $tamano_actual = (int) $tamano_actual;
 
-    $guardado = get_option('vital_web_log_size', -1);
+    $guardado = get_option('rutinawp_log_size', -1);
     if (!is_numeric($guardado) || (int) $guardado < 0) {
-        update_option('vital_web_log_size', $tamano_actual, false);
-        return vital_web_resultado(
+        update_option('rutinawp_log_size', $tamano_actual, false);
+        return rutinawp_resultado(
             'verde',
             'Primera lectura del registro de errores de PHP: se toma el tamaño actual como referencia, sin líneas nuevas desde una ejecución anterior.',
-            __('Keep the hosting error log enabled so future checks only count lines added since then.', 'vital-web')
+            __('Keep the hosting error log enabled so future checks only count lines added since then.', 'rutinawp')
         );
     }
 
@@ -444,10 +452,10 @@ function vital_web_comprobar_errores_php() {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming read of a tail segment from a potentially large PHP log; WP_Filesystem has no seek/read-range API.
         $gestor = @fopen($archivo, 'rb');
         if (!$gestor) {
-            return vital_web_resultado(
+            return rutinawp_resultado(
                 'no comprobable',
-                __('Could not check the PHP error log because the file could not be opened for reading.', 'vital-web'),
-                __('Review the log file permissions on the hosting and run the check again when it can be read.', 'vital-web')
+                __('Could not check the PHP error log because the file could not be opened for reading.', 'rutinawp'),
+                __('Review the log file permissions on the hosting and run the check again when it can be read.', 'rutinawp')
             );
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fseek -- Seeking to last-read offset for incremental log reading.
@@ -457,16 +465,16 @@ function vital_web_comprobar_errores_php() {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Paired with streaming fopen above.
         @fclose($gestor);
         if (!is_string($leido)) {
-            return vital_web_resultado(
+            return rutinawp_resultado(
                 'no comprobable',
-                __('Could not check the PHP error log because reading the file failed.', 'vital-web'),
-                __('Review disk space and permissions on the hosting and run the check again.', 'vital-web')
+                __('Could not check the PHP error log because reading the file failed.', 'rutinawp'),
+                __('Review disk space and permissions on the hosting and run the check again.', 'rutinawp')
             );
         }
         $nuevo = $leido;
     }
 
-    update_option('vital_web_log_size', $tamano_actual, false);
+    update_option('rutinawp_log_size', $tamano_actual, false);
 
     $lineas = ('' === $nuevo) ? 0 : substr_count($nuevo, "\n");
     if ($lineas > 0 && "\n" !== substr($nuevo, -1)) {
@@ -475,50 +483,50 @@ function vital_web_comprobar_errores_php() {
     $hay_fatal = (false !== stripos($nuevo, 'Fatal'));
 
     if ($hay_fatal) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             sprintf('El registro de PHP añadió %d %s desde la última revisión, con al menos un error Fatal.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
-            __('Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur.', 'vital-web')
+            __('Open the hosting PHP error log, locate the most recent fatal error, fix or deactivate the plugin, theme, or file causing it, and reload the site to confirm it does not recur.', 'rutinawp')
         );
     }
 
     if ($lineas > 20) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             sprintf('El registro de PHP añadió %d líneas nuevas desde la última revisión, por encima de 20 y sin errores Fatales.', $lineas),
-            __('Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk.', 'vital-web')
+            __('Review the new warnings in the hosting log, identify the plugin or theme generating them, and fix or deactivate it before they fill the disk.', 'rutinawp')
         );
     }
 
     if ($lineas >= 1) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
             sprintf('El registro de PHP añadió %d %s desde la última revisión, sin errores Fatales.', $lineas, 1 === $lineas ? 'línea nueva' : 'líneas nuevas'),
-            __('Review those warnings in the hosting error log and fix the cause before they accumulate; you do not need to enable WP_DEBUG.', 'vital-web')
+            __('Review those warnings in the hosting error log and fix the cause before they accumulate; you do not need to enable WP_DEBUG.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         'El registro de errores de PHP no añadió líneas nuevas desde la última revisión.',
-        __('Keep the hosting error log enabled and check it if the site starts failing.', 'vital-web')
+        __('Keep the hosting error log enabled and check it if the site starts failing.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_certificado_ssl() {
+function rutinawp_comprobar_certificado_ssl() {
     if (!function_exists('stream_socket_client') || !function_exists('stream_context_create') || !function_exists('stream_context_get_params') || !function_exists('openssl_x509_parse')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the SSL certificate because PHP network or OpenSSL functions are disabled.', 'vital-web'),
-            __('Enable stream_socket_client, stream_context_get_params, and openssl_x509_parse on the hosting, or manually check the certificate expiration date in the hosting panel and schedule its renewal.', 'vital-web')
+            __('Could not check the SSL certificate because PHP network or OpenSSL functions are disabled.', 'rutinawp'),
+            __('Enable stream_socket_client, stream_context_get_params, and openssl_x509_parse on the hosting, or manually check the certificate expiration date in the hosting panel and schedule its renewal.', 'rutinawp')
         );
     }
 
     $dominio = (string) wp_parse_url(home_url(), PHP_URL_HOST);
     if ('' === $dominio) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not determine the site domain to check its SSL certificate.', 'vital-web'),
+            __('Could not determine the site domain to check its SSL certificate.', 'rutinawp'),
             'Confirme que la opción «Dirección del sitio» en Ajustes → Generales contiene la URL pública correcta y vuelva a ejecutar la revisión.'
         );
     }
@@ -538,11 +546,11 @@ function vital_web_comprobar_certificado_ssl() {
     $socket = @stream_socket_client('ssl://' . $dominio . ':443', $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $contexto);
 
     if (!$socket) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             /* translators: %s: value. */
-            sprintf(__('Could not open a TLS connection to %s to read the SSL certificate.', 'vital-web'), $dominio),
-            __('Check on the hosting that the SSL certificate is installed and valid, port 443 is open, and PHP allows outbound connections; reinstall or renew the certificate if it has expired.', 'vital-web')
+            sprintf(__('Could not open a TLS connection to %s to read the SSL certificate.', 'rutinawp'), $dominio),
+            __('Check on the hosting that the SSL certificate is installed and valid, port 443 is open, and PHP allows outbound connections; reinstall or renew the certificate if it has expired.', 'rutinawp')
         );
     }
 
@@ -553,61 +561,61 @@ function vital_web_comprobar_certificado_ssl() {
     $datos = $certificado ? @openssl_x509_parse($certificado) : false;
 
     if (!is_array($datos) || empty($datos['validTo_time_t'])) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             /* translators: %s: value. */
-            sprintf(__('A TLS connection to %s was opened, but the certificate expiration date could not be read.', 'vital-web'), $dominio),
-            __('Check in the hosting panel that the installed certificate is valid and complete its installation or renewal; then verify the site loads over HTTPS without warnings.', 'vital-web')
+            sprintf(__('A TLS connection to %s was opened, but the certificate expiration date could not be read.', 'rutinawp'), $dominio),
+            __('Check in the hosting panel that the installed certificate is valid and complete its installation or renewal; then verify the site loads over HTTPS without warnings.', 'rutinawp')
         );
     }
 
     $fin = (int) $datos['validTo_time_t'];
-    update_option('vital_web_ssl_caducidad', $fin, false);
-    $dias = vital_web_dias_hasta($fin);
-    $fecha = vital_web_fecha_legible($fin);
+    update_option('rutinawp_ssl_caducidad', $fin, false);
+    $dias = rutinawp_dias_hasta($fin);
+    $fecha = rutinawp_fecha_legible($fin);
 
     if ($dias < 0) {
         /* translators: %1$s: value; %2$s: value; %3$d: number; %4$s: value. */
-        $que_pasa = sprintf(__('The SSL certificate for %1$s expired on %2$s (%3$d %4$s ago).', 'vital-web'), $dominio, $fecha, abs($dias), _n('day', 'days', abs($dias), 'vital-web'));
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expired on %2$s (%3$d %4$s ago).', 'rutinawp'), $dominio, $fecha, abs($dias), _n('day', 'days', abs($dias), 'rutinawp'));
     } elseif (0 === $dias) {
         /* translators: %1$s: value; %2$s: value; %3$d: number; %4$s: value. */
-        $que_pasa = sprintf(__('The SSL certificate for %1$s expires today, %2$s.', 'vital-web'), $dominio, $fecha);
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expires today, %2$s.', 'rutinawp'), $dominio, $fecha);
     } else {
         /* translators: %1$s: value; %2$s: value; %3$d: number; %4$s: value. */
-        $que_pasa = sprintf(__('The SSL certificate for %1$s expires on %2$s (in %3$d %4$s).', 'vital-web'), $dominio, $fecha, $dias, _n('day', 'days', $dias, 'vital-web'));
+        $que_pasa = sprintf(__('The SSL certificate for %1$s expires on %2$s (in %3$d %4$s).', 'rutinawp'), $dominio, $fecha, $dias, _n('day', 'days', $dias, 'rutinawp'));
     }
 
     if ($dias < 7) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             $que_pasa,
-            __('Renew and install the SSL certificate today from the hosting panel or with Let\'s Encrypt and confirm the site loads over HTTPS without security warnings.', 'vital-web')
+            __('Renew and install the SSL certificate today from the hosting panel or with Let\'s Encrypt and confirm the site loads over HTTPS without security warnings.', 'rutinawp')
         );
     }
 
     if ($dias < 21) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
             $que_pasa,
             /* translators: %s: value. */
-            sprintf(__('Schedule certificate renewal this week, install the new one before %s, and verify it applies without browser warnings.', 'vital-web'), $fecha)
+            sprintf(__('Schedule certificate renewal this week, install the new one before %s, and verify it applies without browser warnings.', 'rutinawp'), $fecha)
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         $que_pasa,
-        __('Keep automatic certificate renewal enabled and watch this row to catch failed renewals before the final 21 days.', 'vital-web')
+        __('Keep automatic certificate renewal enabled and watch this row to catch failed renewals before the final 21 days.', 'rutinawp')
     );
 }
 
-function vital_web_marcas_de_valor($valor, &$marcas, $profundidad = 0) {
+function rutinawp_marcas_de_valor($valor, &$marcas, $profundidad = 0) {
     if ($profundidad > 3) {
         return;
     }
     if (is_array($valor) || is_object($valor)) {
         foreach ((array) $valor as $subvalor) {
-            vital_web_marcas_de_valor($subvalor, $marcas, $profundidad + 1);
+            rutinawp_marcas_de_valor($subvalor, $marcas, $profundidad + 1);
         }
         return;
     }
@@ -626,21 +634,21 @@ function vital_web_marcas_de_valor($valor, &$marcas, $profundidad = 0) {
     }
 }
 
-function vital_web_comprobar_ultima_copia() {
-    // Modo externo: Vital Web no hace copias, solo comprueba el plugin indicado.
-    if (function_exists('vitalweb_backup_comprobar_externo')) {
-        $externo = vitalweb_backup_comprobar_externo();
+function rutinawp_comprobar_ultima_copia() {
+    // Modo externo: RutinaWP no hace copias, solo comprueba el plugin indicado.
+    if (function_exists('rutinawp_backup_comprobar_externo')) {
+        $externo = rutinawp_backup_comprobar_externo();
         if (is_array($externo)) {
             return $externo;
         }
     }
 
-    // Primero: copias propias de Vital Web.
+    // Primero: copias propias de RutinaWP.
     $hallazgos = array();
-    if (function_exists('vitalweb_backup_listar')) {
-        $propias = vitalweb_backup_listar();
+    if (function_exists('rutinawp_backup_listar')) {
+        $propias = rutinawp_backup_listar();
         if (!empty($propias)) {
-            $hallazgos['Vital Web'] = (int) $propias[0]['fecha'];
+            $hallazgos['RutinaWP'] = (int) $propias[0]['fecha'];
         }
     }
 
@@ -662,18 +670,18 @@ function vital_web_comprobar_ultima_copia() {
             continue;
         }
         $marcas = array();
-        vital_web_marcas_de_valor($valor, $marcas);
+        rutinawp_marcas_de_valor($valor, $marcas);
         if (!empty($marcas)) {
             $hallazgos[$etiqueta] = max($marcas);
         }
     }
 
     $carpetas = array(
-        WP_CONTENT_DIR . '/backups'       => __('backup folder', 'vital-web'),
+        WP_CONTENT_DIR . '/backups'       => __('backup folder', 'rutinawp'),
         WP_CONTENT_DIR . '/updraft'       => 'UpdraftPlus',
         WP_CONTENT_DIR . '/backwpup'      => 'BackWPup',
         WP_CONTENT_DIR . '/aiowpm-backups' => 'All-in-One WP Migration',
-        ABSPATH . 'backups'               => __('backup folder', 'vital-web'),
+        ABSPATH . 'backups'               => __('backup folder', 'rutinawp'),
     );
 
     if (function_exists('scandir') && function_exists('filemtime')) {
@@ -704,10 +712,10 @@ function vital_web_comprobar_ultima_copia() {
     }
 
     if (empty($hallazgos)) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
-            __('The last backup date could not be checked: no readable records were found in known backup plugins or common server folders.', 'vital-web'),
-            __('Manually confirm in the backup plugin or hosting panel when the last backup was made, schedule daily automatic backups stored outside the server, and note the date for future checks.', 'vital-web')
+            __('The last backup date could not be checked: no readable records were found in known backup plugins or common server folders.', 'rutinawp'),
+            __('Manually confirm in the backup plugin or hosting panel when the last backup was made, schedule daily automatic backups stored outside the server, and note the date for future checks.', 'rutinawp')
         );
     }
 
@@ -720,113 +728,113 @@ function vital_web_comprobar_ultima_copia() {
         }
     }
 
-    $dias = vital_web_dias_desde($ultima);
+    $dias = rutinawp_dias_desde($ultima);
     /* translators: %1$s: value; %2$d: number; %3$s: value; %4$s: value. */
-    $que_pasa = sprintf(__('Last detectable backup on %1$s (%2$d %3$s ago), according to %4$s.', 'vital-web'), vital_web_fecha_legible($ultima), $dias, _n('day', 'days', $dias, 'vital-web'), $origen);
+    $que_pasa = sprintf(__('Last detectable backup on %1$s (%2$d %3$s ago), according to %4$s.', 'rutinawp'), rutinawp_fecha_legible($ultima), $dias, _n('day', 'days', $dias, 'rutinawp'), $origen);
 
     if ($dias > 7) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             $que_pasa,
-            __('Make a full backup of files and database now and store it outside the server; then check why the automatic backup has not run for more than a week.', 'vital-web')
+            __('Make a full backup of files and database now and store it outside the server; then check why the automatic backup has not run for more than a week.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         $que_pasa,
-        __('Keep automatic backups active and periodically verify that files are stored outside the server and can be restored.', 'vital-web')
+        __('Keep automatic backups active and periodically verify that files are stored outside the server and can be restored.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_version_php() {
+function rutinawp_comprobar_version_php() {
     $version = function_exists('phpversion') ? (string) phpversion() : '';
     if ('' === $version) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not determine the server PHP version.', 'vital-web'),
-            __('Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher.', 'vital-web')
+            __('Could not determine the server PHP version.', 'rutinawp'),
+            __('Check the PHP version in the hosting panel or with `php -v` and make sure it is 8.3 or higher.', 'rutinawp')
         );
     }
 
     if (version_compare($version, '8.1', '<')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             /* translators: %s: value. */
-            sprintf(__('The site is running PHP %s, below the recommended minimum of 8.1.', 'vital-web'), $version),
-            __('Ask your hosting to switch PHP to 8.2 or higher, make a full backup first, and verify the site, plugins, and forms after the change.', 'vital-web')
+            sprintf(__('The site is running PHP %s, below the recommended minimum of 8.1.', 'rutinawp'), $version),
+            __('Ask your hosting to switch PHP to 8.2 or higher, make a full backup first, and verify the site, plugins, and forms after the change.', 'rutinawp')
         );
     }
 
     if (version_compare($version, '8.3', '<')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
             /* translators: %s: value. */
-            sprintf(__('The site is running PHP %s, a version that should be updated.', 'vital-web'), $version),
-            __('Schedule an upgrade to PHP 8.3 or higher with your hosting, with a prior backup and plugin/theme testing before applying it in production.', 'vital-web')
+            sprintf(__('The site is running PHP %s, a version that should be updated.', 'rutinawp'), $version),
+            __('Schedule an upgrade to PHP 8.3 or higher with your hosting, with a prior backup and plugin/theme testing before applying it in production.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         /* translators: %s: value. */
-        sprintf(__('The site is running PHP %s, an up-to-date version.', 'vital-web'), $version),
-        __('Keep PHP up to date and watch hosting notices before each version change.', 'vital-web')
+        sprintf(__('The site is running PHP %s, an up-to-date version.', 'rutinawp'), $version),
+        __('Keep PHP up to date and watch hosting notices before each version change.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_espacio_disco() {
+function rutinawp_comprobar_espacio_disco() {
     if (!function_exists('disk_free_space') || !function_exists('disk_total_space')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check disk space because PHP has disk_free_space or disk_total_space disabled.', 'vital-web'),
-            __('Enable disk_free_space and disk_total_space on the hosting, or check available space in the hosting panel and free space if it is low.', 'vital-web')
+            __('Could not check disk space because PHP has disk_free_space or disk_total_space disabled.', 'rutinawp'),
+            __('Enable disk_free_space and disk_total_space on the hosting, or check available space in the hosting panel and free space if it is low.', 'rutinawp')
         );
     }
 
     $libre = @disk_free_space(ABSPATH);
     $total = @disk_total_space(ABSPATH);
     if (false === $libre || false === $total || (float) $total <= 0) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check disk space because the server did not return the volume size.', 'vital-web'),
-            __('Check available space in the hosting panel and confirm ABSPATH points to a readable volume.', 'vital-web')
+            __('Could not check disk space because the server did not return the volume size.', 'rutinawp'),
+            __('Check available space in the hosting panel and confirm ABSPATH points to a readable volume.', 'rutinawp')
         );
     }
 
     $porcentaje = ((float) $libre / (float) $total) * 100;
     /* translators: %1$s: value; %2$s: value. */
-    $que_pasa = sprintf(__('%1$s free of %2$s on disk (%3$.1f%%).', 'vital-web'), vital_web_bytes_legibles($libre), vital_web_bytes_legibles($total), $porcentaje);
+    $que_pasa = sprintf(__('%1$s free of %2$s on disk (%3$.1f%%).', 'rutinawp'), rutinawp_bytes_legibles($libre), rutinawp_bytes_legibles($total), $porcentaje);
 
     if ($porcentaje < 10) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'rojo',
             $que_pasa . ' Menos del 10 % libre.',
-            __('Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases.', 'vital-web')
+            __('Free up space now: delete old backups, temporary files, and caches, or upgrade the hosting plan before the site can no longer save files and databases.', 'rutinawp')
         );
     }
 
     if ($porcentaje < 20) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
             $que_pasa . ' Menos del 20 % libre.',
-            __('Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free.', 'vital-web')
+            __('Schedule a cleanup of backups and temporary files or increase hosting space so it does not drop below 10% free.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         $que_pasa,
-        __('Keep the habit of cleaning old backups and caches and watch space before uploading large files or creating new backups.', 'vital-web')
+        __('Keep the habit of cleaning old backups and caches and watch space before uploading large files or creating new backups.', 'rutinawp')
     );
 }
 
-function vital_web_comprobar_administradores() {
+function rutinawp_comprobar_administradores() {
     if (!function_exists('get_users')) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'no comprobable',
-            __('Could not check the number of administrators.', 'vital-web'),
-            __('Manually review Users -> All Users, filter by the Administrator role, and remove or downgrade accounts you do not recognize.', 'vital-web')
+            __('Could not check the number of administrators.', 'rutinawp'),
+            __('Manually review Users -> All Users, filter by the Administrator role, and remove or downgrade accounts you do not recognize.', 'rutinawp')
         );
     }
 
@@ -837,23 +845,23 @@ function vital_web_comprobar_administradores() {
     $total = is_array($administradores) ? count($administradores) : 0;
 
     if ($total > 2) {
-        return vital_web_resultado(
+        return rutinawp_resultado(
             'amarillo',
             /* translators: %d: number. */
-            sprintf(_n('There is %d account with the administrator role, more than the recommended two.', 'There are %d accounts with the administrator role, more than the recommended two.', $total, 'vital-web'), $total),
-            __('Manually review in Users which accounts truly need the administrator role and change the rest to editor or remove them; WordPress does not store last-login date by default, so confirm their activity with an access log.', 'vital-web')
+            sprintf(_n('There is %d account with the administrator role, more than the recommended two.', 'There are %d accounts with the administrator role, more than the recommended two.', $total, 'rutinawp'), $total),
+            __('Manually review in Users which accounts truly need the administrator role and change the rest to editor or remove them; WordPress does not store last-login date by default, so confirm their activity with an access log.', 'rutinawp')
         );
     }
 
-    return vital_web_resultado(
+    return rutinawp_resultado(
         'verde',
         /* translators: %d: number. */
-        sprintf(_n('There is %d account with the administrator role, within the recommended limit.', 'There are %d accounts with the administrator role, within the recommended limit.', $total, 'vital-web'), $total),
-        __('Periodically review manually that these accounts are still legitimate and have strong passwords and two-step verification; WordPress does not store last-login date by default.', 'vital-web')
+        sprintf(_n('There is %d account with the administrator role, within the recommended limit.', 'There are %d accounts with the administrator role, within the recommended limit.', $total, 'rutinawp'), $total),
+        __('Periodically review manually that these accounts are still legitimate and have strong passwords and two-step verification; WordPress does not store last-login date by default.', 'rutinawp')
     );
 }
 
-function vital_web_color_estado($estado) {
+function rutinawp_color_estado($estado) {
     $colores = array(
         'verde'          => '#00a32a',
         'amarillo'       => '#dba617',
@@ -866,23 +874,23 @@ function vital_web_color_estado($estado) {
     return isset($colores[$estado]) ? $colores[$estado] : '#8c8f94';
 }
 
-function vital_web_comprobaciones_ordenadas() {
+function rutinawp_comprobaciones_ordenadas() {
     return array(
-        'wordpress'          => array('etiqueta' => __('WordPress core', 'vital-web'), 'funcion' => 'vital_web_comprobar_wordpress'),
-        'plugins_temas'      => array('etiqueta' => __('Plugin and theme updates', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_temas'),
-        'plugins_abandonados' => array('etiqueta' => __('Abandoned plugins', 'vital-web'), 'funcion' => 'vital_web_comprobar_plugins_abandonados'),
-        'errores_php'        => array('etiqueta' => __('PHP errors', 'vital-web'), 'funcion' => 'vital_web_comprobar_errores_php'),
-        'certificado_ssl'    => array('etiqueta' => __('SSL certificate', 'vital-web'), 'funcion' => 'vital_web_comprobar_certificado_ssl'),
-        'ultima_copia'       => array('etiqueta' => __('Last backup', 'vital-web'), 'funcion' => 'vital_web_comprobar_ultima_copia'),
-        'version_php'        => array('etiqueta' => __('PHP version', 'vital-web'), 'funcion' => 'vital_web_comprobar_version_php'),
-        'espacio_disco'      => array('etiqueta' => __('Disk space', 'vital-web'), 'funcion' => 'vital_web_comprobar_espacio_disco'),
-        'administradores'    => array('etiqueta' => __('Administrators', 'vital-web'), 'funcion' => 'vital_web_comprobar_administradores'),
+        'wordpress'          => array('etiqueta' => __('WordPress core', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_wordpress'),
+        'plugins_temas'      => array('etiqueta' => __('Plugin and theme updates', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_plugins_temas'),
+        'plugins_abandonados' => array('etiqueta' => __('Abandoned plugins', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_plugins_abandonados'),
+        'errores_php'        => array('etiqueta' => __('PHP errors', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_errores_php'),
+        'certificado_ssl'    => array('etiqueta' => __('SSL certificate', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_certificado_ssl'),
+        'ultima_copia'       => array('etiqueta' => __('Last backup', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_ultima_copia'),
+        'version_php'        => array('etiqueta' => __('PHP version', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_version_php'),
+        'espacio_disco'      => array('etiqueta' => __('Disk space', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_espacio_disco'),
+        'administradores'    => array('etiqueta' => __('Administrators', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_administradores'),
     );
 }
 
-function vital_web_ejecutar_comprobaciones_ordenadas() {
+function rutinawp_ejecutar_comprobaciones_ordenadas() {
     $resultados = array();
-    foreach (vital_web_comprobaciones_ordenadas() as $clave => $comprobacion) {
+    foreach (rutinawp_comprobaciones_ordenadas() as $clave => $comprobacion) {
         if (is_callable($comprobacion['funcion'])) {
             $resultados[$clave] = call_user_func($comprobacion['funcion']);
         }
@@ -890,26 +898,26 @@ function vital_web_ejecutar_comprobaciones_ordenadas() {
     return $resultados;
 }
 
-function vital_web_registrar_comprobaciones_en_bitacora() {
-    if (!function_exists('vital_web_bitacora_insertar')) {
+function rutinawp_registrar_comprobaciones_en_bitacora() {
+    if (!function_exists('rutinawp_bitacora_insertar')) {
         return;
     }
     $ejecutado_en = current_time('mysql');
-    foreach (vital_web_ejecutar_comprobaciones_ordenadas() as $clave => $resultado) {
+    foreach (rutinawp_ejecutar_comprobaciones_ordenadas() as $clave => $resultado) {
         $mensaje = $resultado['que_pasa'] . "\n" . $resultado['que_tocar'];
-        vital_web_bitacora_insertar($clave, $resultado['estado'], $mensaje, $ejecutado_en);
+        rutinawp_bitacora_insertar($clave, $resultado['estado'], $mensaje, $ejecutado_en);
     }
 }
 
-function vital_web_sustituir_cron_legado() {
-    remove_action('vitalweb_cron_diario', 'vital_web_ejecutar_comprobaciones', 10);
+function rutinawp_sustituir_cron_legado() {
+    remove_action('rutinawp_cron_diario', 'rutinawp_ejecutar_comprobaciones', 10);
 }
-add_action('init', 'vital_web_sustituir_cron_legado', 20);
-add_action('vitalweb_cron_diario', 'vital_web_registrar_comprobaciones_en_bitacora', 10);
+add_action('init', 'rutinawp_sustituir_cron_legado', 20);
+add_action('rutinawp_cron_diario', 'rutinawp_registrar_comprobaciones_en_bitacora', 10);
 
-function vital_web_get_update_counts() {
+function rutinawp_get_update_counts() {
     if (!function_exists('get_core_updates') || !function_exists('get_plugin_updates') || !function_exists('get_theme_updates')) {
-        vital_web_cargar_admin('update.php');
+        rutinawp_cargar_admin('update.php');
     }
 
     $core_counts = 0;
@@ -949,17 +957,17 @@ function vital_web_get_update_counts() {
     );
 }
 
-function vital_web_render_comprobaciones() {
-    $comprobaciones = vital_web_comprobaciones_ordenadas();
+function rutinawp_render_comprobaciones() {
+    $comprobaciones = rutinawp_comprobaciones_ordenadas();
     ?>
-    <h2><?php echo esc_html__('Comprobaciones', 'vital-web'); ?></h2>
+    <h2><?php echo esc_html__('Comprobaciones', 'rutinawp'); ?></h2>
     <table class="widefat striped">
         <thead>
             <tr>
-                <th scope="col"><?php echo esc_html__('Comprobación', 'vital-web'); ?></th>
-                <th scope="col"><?php echo esc_html__('Estado', 'vital-web'); ?></th>
-                <th scope="col"><?php echo esc_html__('Qué pasa', 'vital-web'); ?></th>
-                <th scope="col"><?php echo esc_html__('Qué tocar', 'vital-web'); ?></th>
+                <th scope="col"><?php echo esc_html__('Comprobación', 'rutinawp'); ?></th>
+                <th scope="col"><?php echo esc_html__('Estado', 'rutinawp'); ?></th>
+                <th scope="col"><?php echo esc_html__('Qué pasa', 'rutinawp'); ?></th>
+                <th scope="col"><?php echo esc_html__('Qué tocar', 'rutinawp'); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -973,7 +981,7 @@ function vital_web_render_comprobaciones() {
                 <tr>
                     <td><?php echo esc_html($comprobacion['etiqueta']); ?></td>
                     <td>
-                        <span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:<?php echo esc_attr(vital_web_color_estado($estado)); ?>;vertical-align:middle;margin-right:6px;"></span>
+                        <span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:<?php echo esc_attr(rutinawp_color_estado($estado)); ?>;vertical-align:middle;margin-right:6px;"></span>
                         <span><?php echo esc_html($estado); ?></span>
                     </td>
                     <td><?php echo esc_html(isset($resultado['que_pasa']) ? (string) $resultado['que_pasa'] : ''); ?></td>

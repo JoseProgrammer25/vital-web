@@ -4,10 +4,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutado_en = null, $tipo = '') {
+function rutinawp_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutado_en = null, $tipo = '') {
     global $wpdb;
 
-    $tabla = vital_web_tabla_bitacora();
+    $tabla = rutinawp_tabla_bitacora();
 
     if (empty($ejecutado_en)) {
         $ejecutado_en = current_time('mysql');
@@ -48,10 +48,10 @@ function vital_web_bitacora_insertar($comprobacion, $estado, $mensaje, $ejecutad
     return (int) $wpdb->insert_id;
 }
 
-function vital_web_bitacora_leer($args = array()) {
+function rutinawp_bitacora_leer($args = array()) {
     global $wpdb;
 
-    $tabla = vital_web_tabla_bitacora();
+    $tabla = rutinawp_tabla_bitacora();
     $args = wp_parse_args(
         $args,
         array(

@@ -4,34 +4,39 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function vital_web_registrar_menu() {
-    $hook = add_menu_page(
-        'Vital Web',
-        'Vital Web',
+function rutinawp_registrar_menu() {
+    add_menu_page(
+        'RutinaWP',
+        'RutinaWP',
         'manage_options',
-        'vital-web',
-        'vital_web_render_pantalla',
+        'rutinawp',
+        'rutinawp_render_pantalla',
         'dashicons-heart',
         80
     );
-
-    add_action('load-' . $hook, 'vital_web_cargar_pantalla');
 }
-add_action('admin_menu', 'vital_web_registrar_menu');
+add_action('admin_menu', 'rutinawp_registrar_menu');
 
-function vital_web_cargar_pantalla() {
-    add_action('admin_enqueue_scripts', 'vital_web_admin_enqueue');
-}
-
-function vital_web_admin_enqueue($hook) {
-    if ('toplevel_page_vital-web' !== $hook) {
+function rutinawp_admin_enqueue($hook) {
+    if ('toplevel_page_rutinawp' !== $hook) {
         return;
     }
 
-    wp_enqueue_style(
-        'vital-web-admin',
-        VITALWEB_URL . 'admin/css/vital-web-admin.css',
+    wp_register_style(
+        'rutinawp-admin',
+        RUTINAWP_URL . 'admin/css/rutinawp-admin.css',
         array(),
-        VITALWEB_VERSION
+        RUTINAWP_VERSION
     );
+    wp_enqueue_style('rutinawp-admin');
+
+    wp_register_script(
+        'rutinawp-admin',
+        RUTINAWP_URL . 'admin/js/rutinawp-admin.js',
+        array(),
+        RUTINAWP_VERSION,
+        true
+    );
+    wp_enqueue_script('rutinawp-admin');
 }
+add_action('admin_enqueue_scripts', 'rutinawp_admin_enqueue');
