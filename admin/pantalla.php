@@ -73,12 +73,20 @@ function rutinawp_icono_comprobacion($clave) {
     return isset($iconos[$clave]) ? $iconos[$clave] : 'dashicons-yes-alt';
 }
 
-function rutinawp_formatear_fecha($mysql_datetime) {
-    $ts = strtotime((string) $mysql_datetime);
+function rutinawp_formatear_fecha_local($fecha_local) {
+    $fecha_local = (string) $fecha_local;
+    $ts = strtotime($fecha_local);
     if (!$ts) {
-        return (string) $mysql_datetime;
+        return $fecha_local;
     }
-    return date_i18n('d/m/Y H:i', $ts);
+    return date_i18n('d/m/Y H:i', $ts, true);
+}
+
+function rutinawp_formatear_timestamp($epoch) {
+    if (!is_numeric($epoch)) {
+        return (string) $epoch;
+    }
+    return wp_date('d/m/Y H:i', (int) $epoch);
 }
 
 function rutinawp_mensaje_resumen($mensaje) {
@@ -292,7 +300,7 @@ function rutinawp_render_pantalla() {
                 <div class="vw-section__meta">
                     <?php if ($ultima_pasada) : ?>
                         <?php /* translators: %s: date and time of the last check. */ ?>
-                        <span class="vw-muted"><?php echo esc_html(sprintf(__('Last check: %s', 'rutinawp'), rutinawp_formatear_fecha($ultima_pasada['ejecutado_en']))); ?></span>
+                        <span class="vw-muted"><?php echo esc_html(sprintf(__('Last check: %s', 'rutinawp'), rutinawp_formatear_fecha_local($ultima_pasada['ejecutado_en']))); ?></span>
                     <?php endif; ?>
                 </div>
             </div>
@@ -316,7 +324,7 @@ function rutinawp_render_pantalla() {
                                     <?php else : ?>
                                         <span class="vw-run__tag vw-run__tag--muted"><?php esc_html_e('Previous check', 'rutinawp'); ?></span>
                                     <?php endif; ?>
-                                    <span class="vw-run__date"><?php echo esc_html(rutinawp_formatear_fecha($pasada['ejecutado_en'])); ?></span>
+                                    <span class="vw-run__date"><?php echo esc_html(rutinawp_formatear_fecha_local($pasada['ejecutado_en'])); ?></span>
                                 </div>
                                 <div class="vw-run__status vw-run__status--<?php echo esc_attr($clase_general_pasada); ?>">
                                     <span class="vw-status-pill__dot" aria-hidden="true"></span>
@@ -389,7 +397,7 @@ function rutinawp_render_pantalla() {
                             $ev_nombre = isset($ev['comprobacion']) ? rutinawp_etiqueta_comprobacion($ev['comprobacion']) : __('Event', 'rutinawp');
                             ?>
                             <tr>
-                                <td><?php echo esc_html(mysql2date('d/m/Y H:i', $ev['ejecutado_en'])); ?></td>
+                                <td><?php echo esc_html(rutinawp_formatear_fecha_local($ev['ejecutado_en'])); ?></td>
                                 <td><?php echo esc_html($ev_nombre); ?></td>
                                 <td><span class="vw-status-badge <?php echo esc_attr($ev_clase); ?>"><?php echo esc_html($ev_etiqueta); ?></span></td>
                                 <td><?php echo esc_html(isset($ev['mensaje']) ? $ev['mensaje'] : ''); ?></td>
@@ -432,14 +440,14 @@ function rutinawp_render_pantalla() {
     $ultima_texto = __('No backups registered yet.', 'rutinawp');
     if (!empty($estado['archivo'])) {
         /* translators: %1$s: value; %2$s: value. */
-        $ultima_texto = sprintf(__('Last backup: %1$s (%2$s)', 'rutinawp'), rutinawp_formatear_fecha(gmdate('Y-m-d H:i:s', $estado['archivo']['fecha'])), size_format($estado['archivo']['tamano'], 2));
+        $ultima_texto = sprintf(__('Last backup: %1$s (%2$s)', 'rutinawp'), rutinawp_formatear_timestamp($estado['archivo']['fecha']), size_format($estado['archivo']['tamano'], 2));
         if ($estado['registro'] && isset($estado['registro']['estado']) && 'verde' !== $estado['registro']['estado']) {
             /* translators: %1$s: value; %2$s: value. */
             $ultima_texto .= ' - ' . __('the last run reported a problem.', 'rutinawp');
         }
     } elseif ($estado['registro']) {
         /* translators: %1$s: value; %2$s: value. */
-        $ultima_texto = sprintf(__('Last attempt: %1$s - %2$s', 'rutinawp'), rutinawp_formatear_fecha($estado['registro']['ejecutado_en']), rutinawp_mensaje_resumen($estado['registro']['mensaje']));
+        $ultima_texto = sprintf(__('Last attempt: %1$s - %2$s', 'rutinawp'), rutinawp_formatear_fecha_local($estado['registro']['ejecutado_en']), rutinawp_mensaje_resumen($estado['registro']['mensaje']));
     }
 
     $freq_labels = array(
@@ -500,7 +508,7 @@ function rutinawp_render_pantalla() {
                                 <span class="vw-field__help"><?php esc_html_e('Disabled because you use an external plugin.', 'rutinawp'); ?></span>
                             <?php elseif ($prox) : ?>
                                 <?php /* translators: %s: date and time of the next automatic backup. */ ?>
-                                <span class="vw-field__help"><?php echo esc_html(sprintf(__('Next automatic backup: %s.', 'rutinawp'), rutinawp_formatear_fecha(gmdate('Y-m-d H:i:s', $prox + (get_option('gmt_offset') * HOUR_IN_SECONDS))))); ?></span>
+                                <span class="vw-field__help"><?php echo esc_html(sprintf(__('Next automatic backup: %s.', 'rutinawp'), rutinawp_formatear_timestamp($prox))); ?></span>
                             <?php else : ?>
                                 <span class="vw-field__help"><?php esc_html_e('Automatic backups are disabled.', 'rutinawp'); ?></span>
                             <?php endif; ?>
@@ -575,7 +583,7 @@ function rutinawp_render_pantalla() {
                                 ?>
                                 <tr>
                                     <td><code><?php echo esc_html($copia['nombre']); ?></code></td>
-                                    <td><?php echo esc_html(rutinawp_formatear_fecha(gmdate('Y-m-d H:i:s', $copia['fecha']))); ?></td>
+                                    <td><?php echo esc_html(rutinawp_formatear_timestamp($copia['fecha'])); ?></td>
                                     <td><?php echo esc_html(size_format($copia['tamano'], 2)); ?></td>
                                     <td class="vw-backup-table__actions">
                                         <a class="button button-small" href="<?php echo esc_url($descargar); ?>"><?php esc_html_e('Download', 'rutinawp'); ?></a>
