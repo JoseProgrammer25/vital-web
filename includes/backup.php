@@ -578,49 +578,6 @@ function rutinawp_backup_cron_ejecutar() {
 }
 add_action('rutinawp_cron_backup', 'rutinawp_backup_cron_ejecutar');
 
-/* ---- Ajustes (Settings API registro ligero) ---- */
-
-function rutinawp_backup_registrar_ajustes() {
-    register_setting('rutinawp_backup_group', 'rutinawp_backup', array(
-        'type' => 'array',
-        'sanitize_callback' => 'rutinawp_backup_sanitizar_ajustes',
-        'default' => rutinawp_backup_opciones_defecto(),
-    ));
-}
-add_action('admin_init', 'rutinawp_backup_registrar_ajustes');
-
-function rutinawp_backup_sanitizar_ajustes($input) {
-    $actual = rutinawp_backup_get_opciones();
-    $input = is_array($input) ? $input : array();
-    $externo = !empty($input['externo_activo']) ? 1 : 0;
-    $nombre = isset($input['externo_nombre']) ? sanitize_text_field($input['externo_nombre']) : $actual['externo_nombre'];
-    $frecuencia = isset($input['frecuencia']) ? sanitize_text_field($input['frecuencia']) : $actual['frecuencia'];
-    $permitidas = array('desactivado', 'daily', 'weekly', 'monthly', 'yearly');
-    if (!in_array($frecuencia, $permitidas, true)) {
-        $frecuencia = 'desactivado';
-    }
-    $retencion = isset($input['retencion']) ? max(1, min(20, absint($input['retencion']))) : $actual['retencion'];
-    $abandonados_optin = !empty($input['abandonados_optin']) ? 1 : 0;
-    if ($externo) {
-        $frecuencia = 'desactivado';
-    }
-    $limpias = array(
-        'externo_activo'    => $externo,
-        'externo_nombre'    => $nombre,
-        'frecuencia'        => $frecuencia,
-        'retencion'         => $retencion,
-        'abandonados_optin' => $abandonados_optin,
-    );
-    // reprogramar cron al guardar
-    add_action('shutdown', function () use ($limpias) {
-        // asegurar que la opcion ya está guardada; reprogramar según valor limpio
-        $op = rutinawp_backup_get_opciones();
-        rutinawp_backup_programar_cron($op['externo_activo'] ? 'desactivado' : $op['frecuencia']);
-        rutinawp_programar_cron();
-    });
-    return $limpias;
-}
-
 /* ---- Handlers admin-post (crear / descargar / borrar / guardar ajustes) ---- */
 
 function rutinawp_backup_accion_guardar_ajustes() {

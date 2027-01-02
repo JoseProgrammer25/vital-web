@@ -874,19 +874,6 @@ function rutinawp_comprobar_administradores() {
     );
 }
 
-function rutinawp_color_estado($estado) {
-    $colores = array(
-        'verde'          => '#00a32a',
-        'amarillo'       => '#dba617',
-        'rojo'           => '#d63638',
-        'no comprobable' => '#8c8f94',
-        'ok'             => '#00a32a',
-        'aviso'          => '#dba617',
-    );
-    $estado = strtolower(trim((string) $estado));
-    return isset($colores[$estado]) ? $colores[$estado] : '#8c8f94';
-}
-
 function rutinawp_comprobaciones_ordenadas() {
     return array(
         'wordpress'          => array('etiqueta' => __('WordPress core', 'rutinawp'), 'funcion' => 'rutinawp_comprobar_wordpress'),
@@ -968,40 +955,4 @@ function rutinawp_get_update_counts() {
         'plugins' => $plugin_counts,
         'themes'  => $theme_counts,
     );
-}
-
-function rutinawp_render_comprobaciones() {
-    $comprobaciones = rutinawp_comprobaciones_ordenadas();
-    ?>
-    <h2><?php echo esc_html__('Comprobaciones', 'rutinawp'); ?></h2>
-    <table class="widefat striped">
-        <thead>
-            <tr>
-                <th scope="col"><?php echo esc_html__('Comprobación', 'rutinawp'); ?></th>
-                <th scope="col"><?php echo esc_html__('Estado', 'rutinawp'); ?></th>
-                <th scope="col"><?php echo esc_html__('Qué pasa', 'rutinawp'); ?></th>
-                <th scope="col"><?php echo esc_html__('Qué tocar', 'rutinawp'); ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($comprobaciones as $comprobacion) :
-                $resultado = is_callable($comprobacion['funcion']) ? call_user_func($comprobacion['funcion']) : null;
-                if (!is_array($resultado)) {
-                    continue;
-                }
-                ?>
-                <?php $estado = isset($resultado['estado']) ? (string) $resultado['estado'] : ''; ?>
-                <tr>
-                    <td><?php echo esc_html($comprobacion['etiqueta']); ?></td>
-                    <td>
-                        <span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:<?php echo esc_attr(rutinawp_color_estado($estado)); ?>;vertical-align:middle;margin-right:6px;"></span>
-                        <span><?php echo esc_html($estado); ?></span>
-                    </td>
-                    <td><?php echo esc_html(isset($resultado['que_pasa']) ? (string) $resultado['que_pasa'] : ''); ?></td>
-                    <td><?php echo esc_html(isset($resultado['que_tocar']) ? (string) $resultado['que_tocar'] : ''); ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <?php
 }
