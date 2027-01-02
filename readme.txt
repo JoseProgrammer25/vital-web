@@ -74,6 +74,10 @@ Nothing by default. Only if you enable "Send active plugin slugs to wordpress.or
 
 Yes. Enable "I use another plugin for backups" and enter its name in the Backups section. RutinaWP stops scheduling and creating its own backups and only checks that the plugin you indicated is active.
 
+= What is removed when RutinaWP is uninstalled? =
+
+Uninstalling the plugin deletes the `wp_rutinawp_bitacora` log table (with your table prefix), its stored options in `wp_options`, its scheduled WP-Cron hooks, and the `wp-content/rutinawp-backups/` folder including the backups and temporary SQL files stored inside it. Nothing outside that folder is removed.
+
 == Changelog ==
 
 = 1.0.0 =
